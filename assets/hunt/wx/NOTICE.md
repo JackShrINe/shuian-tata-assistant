@@ -1,0 +1,1 @@
+微信版围猎识别图。badge、exit、lock、rage、wx200、wxstart、rage21、stock_digits 由本机微信游戏窗口裁出。其他模板来自 [tt_toolbox 围猎校准 r3](https://github.com/Aeolian01/tt_toolbox/releases/download/hunt-calibration-1080x2400/hunt-calibration-1080x2400-r3.zip)。游戏画面版权归原权利人。仅本机识别用途。

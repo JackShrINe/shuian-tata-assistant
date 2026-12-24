@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+data/
+logs/
+screenshots/
+.venv/
+venv/
+build/
+dist/
+*.log
+*.tmp
+.env
+.env.*
+
+# Local play sessions and live controls
+/tests/gold_top_current.png
+/tests/gold_top_map.png
+/tests/hunt_bug_330.png
+/tests/hunt_stock_330.png
+/tests/main_boss_428.png
+/tests/main_boss_team_428.png
+/tests/main_reward.png
+/hunt_trial.py
+/hunt_trial2.py
+/push_test.py
+/ui_check.py

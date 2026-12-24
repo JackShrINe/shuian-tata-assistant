@@ -1,0 +1,29 @@
+def check(app):
+    import engine, fishing_adb, wechat_hunt, wechat_tasks, wechat_lineups as w
+    import zipfile,traceback
+    from third_party.gold_local import vision
+    result=engine.DATA/'check.txt'
+    try:
+        app.root.update()
+        app.about()
+        app.root.update()
+        assert len(app.tabs.tabs())>=5
+        assert w.guides((37,11)) and w.family_by_sprite()
+        assert wechat_hunt.template('lock').size
+        assert wechat_tasks.template('battle',1).size
+        vision.matches(w.np.zeros((622,356,3),w.np.uint8),'gold_applied',(0,0,356,622))
+        fishing_adb.components()[2](fishing_adb.SOURCE/'assets/templates')
+        assert (engine.ROOT/'ocr.ps1').exists()
+        assert list(w.BUNDLED_LAYOUTS.glob('board-*.npz'))
+        with zipfile.ZipFile(engine.ROOT/'sources.zip') as z:
+            assert z.testzip() is None and 'app.py' in z.namelist()
+        for asset in (engine.ROOT/'resources.txt').read_text(encoding='utf-8').splitlines():
+            assert (engine.ROOT/asset).exists(),asset
+        portraits=w.Portraits(w.ROOT)
+        portraits.load(w.family_by_sprite(),cached_only=True)
+        ocr=w.WindowsOcr()
+        try:ocr.read([('en-US',w.np.zeros((40,100),w.np.uint8))])
+        finally:ocr.close()
+        result.write_text('OK',encoding='utf-8')
+    except Exception:
+        result.write_text(traceback.format_exc(),encoding='utf-8')
