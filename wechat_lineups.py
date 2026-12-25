@@ -325,13 +325,17 @@ def record356(auto,board):
     out=LAYOUTS/f'board-{time.time_ns()}.npz'
     np.savez_compressed(out,frames=frames,board=json.dumps(board))
 
-def board_matches(refs,frames):
+def board_matches(refs,frames,full_board=None):
+    # identify356 has just verified 15/15. On a full board the 15 occupied
+    # positions determine the ten empty positions, even across chapter skins.
+    if full_board is not None and not valid_board(full_board):return False
     # Compare the same slot across animation phases. Scaling shifts sharp
     # outlines, so require both the softened colors and a raw detail bound.
     def smooth(batch):
         return np.array([cv2.GaussianBlur(f,(5,5),1.1) for f in batch])
     soft_refs,soft_frames=smooth(refs),smooth(frames)
     for i in range(25):
+        if full_board is not None and full_board[i] is None:continue
         x,y=slot356(i)
         ys,xs=slice(y-168,y-142),slice(x-97,x-71)
         def distances(a,b):
@@ -384,11 +388,23 @@ def recognize_slots(frames,library,check):
             ranks.append((family,np.percentile(scores,20,axis=1),idx.reshape(scores.shape),scores))
         return ranks
 
-    def verified(batch,entry,index,limit,ratio):
+    def verified(batch,entry,index,limit,ratio,shape=False):
         family,dist,idx,scores=entry
-        detail=np.abs(batch[index].astype(np.int16)-library[family][idx[index]]).mean(axis=(1,2,3))
+        if dist[index]>limit:return False
+        current=batch[index]
+        matches=library[family][idx[index]]
+        detail=np.abs(current.astype(np.int16)-matches).mean(axis=(1,2,3))
         good=(scores[index]<=23)&(detail<=42)
-        return dist[index]<=limit and good.sum()>=np.ceil(len(frames)*ratio)
+        if shape:
+            # Confirm the light/dark pattern without depending on mean terrain
+            # brightness. Flat or unrelated patches must not validate a unit.
+            def centered(images):
+                gray=images.mean(axis=3,dtype=np.float32)
+                return gray-gray.mean(axis=(1,2),keepdims=True)
+            a,b=centered(current),centered(matches)
+            scale=np.sqrt((a*a).sum((1,2))*(b*b).sum((1,2)))
+            good&=(a*b).sum((1,2))>=.68*np.maximum(scale,1)
+        return good.sum()>=np.ceil(len(frames)*ratio)
 
     def aligned(i,expected):
         batch=np.stack([slot_images(frames,i,dx,dy)
@@ -396,20 +412,31 @@ def recognize_slots(frames,library,check):
         # Compare each family at its own best offset, not just the winner's.
         best,other=sorted(rank(batch),key=lambda r:r[1].min())[:2]
         j=int(best[1].argmin())
-        return (best[0]==expected and other[1].min()-best[1][j]>=7
-                and verified(batch,best,j,16,.4))
+        margin=other[1].min()-best[1][j]
+        if best[0]!=expected or margin<7:return False
+        if verified(batch,best,j,16,.4):return True
+        return margin>=12 and verified(batch,best,j,20,.5,shape=True)
 
     current=np.stack([slot_images(frames,i) for i in range(25)])
     ranks=rank(current)
-    result=[]
+    result=[None]*25
+    uncertain=[]
     for i in range(25):
         first,second=sorted(ranks,key=lambda r:r[1][i])[:2]
+        # Empty samples can veto a character but need no positive colour match.
+        # Never fill holes by guessing the top 15 scores.
+        if first[0] is None:continue
         ok=second[1][i]-first[1][i]>=7 and verified(current,first,i,21,.2)
-        if not ok and not aligned(i,first[0]):
-            raise RuntimeError(f'第 {i//5+1} 行第 {i%5+1} 列未认清，保留原阵')
-        result.append(first[0])
+        if ok or aligned(i,first[0]):
+            result[i]=first[0]
+        else:
+            uncertain.append(i)
     if not valid_board(result):
-        raise RuntimeError('未核实 15 名不同角色，保留原阵')
+        count=25-result.count(None)
+        if count<15 and uncertain:
+            i=uncertain[0]
+            raise RuntimeError(f'第 {i//5+1} 行第 {i%5+1} 列未认清，已确认 {count}/15，保留原阵')
+        raise RuntimeError(f'未核实 15 名不同角色（识别到 {count} 个位置），保留原阵')
     return result
 
 def identify356(auto):
@@ -430,7 +457,7 @@ def identify356(auto):
     # Retain only small slot crops while checking known whole layouts.
     samples={}
     for board,refs in records():
-        if board_matches(refs,frames):return board
+        if board_matches(refs,frames,board):return board
         add_slot_samples(samples,board,refs)
     auto.emit('正在逐格核对当前阵容')
     library={k:np.concatenate(group) for k,group in samples.items()}

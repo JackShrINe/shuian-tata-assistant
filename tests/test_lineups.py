@@ -302,3 +302,46 @@ class Lineups(unittest.TestCase):
         del library['similar']
         lineups.slot_images(frames,7)[:]=0
         with self.assertRaisesRegex(RuntimeError,'第 2 行第 3 列'):read()
+
+    def test_chapter_change_is_not_a_formation_change(self):
+        rng=np.random.default_rng(3905)
+        board=[None]*5+[str(i) for i in range(15)]+[None]*5
+        old=np.full((10,182,186,3),(99,128,212),np.uint8)
+        for i,f in enumerate(board):
+            if f is not None:
+                tile=rng.integers(0,256,(13,13,3),dtype=np.uint8)
+                lineups.slot_images(old,i)[:]=tile.repeat(2,0).repeat(2,1)
+        new=old.copy()
+        for i,f in enumerate(board):
+            if f is None:lineups.slot_images(new,i)[:]=(121,205,235)
+        samples={}
+        lineups.add_slot_samples(samples,board,old)
+        library={k:np.concatenate(v) for k,v in samples.items()}
+        self.assertFalse(lineups.board_matches(old,new))
+        self.assertTrue(lineups.board_matches(old,new,board))
+        self.assertFalse(lineups.board_matches(old,new,[None]*25))
+        def read():return lineups.recognize_slots(new,library,lambda:None)
+        self.assertEqual(read(),board)
+        # A moved unit must invalidate the old board even on the new terrain.
+        lineups.slot_images(new,0)[:]=lineups.slot_images(new,5)
+        lineups.slot_images(new,5)[:]=(121,205,235)
+        self.assertFalse(lineups.board_matches(old,new,board))
+        moved=board.copy()
+        moved[0],moved[5]=moved[5],None
+        self.assertEqual(read(),moved)
+        # A 15th character without a reference cannot be treated as empty.
+        lineups.slot_images(new,0)[:]=0
+        with self.assertRaisesRegex(RuntimeError,'保留原阵'):read()
+
+    def test_shape_check_for_borderline_aligned_slot(self):
+        rng=np.random.default_rng(3906)
+        board=[None]*5+[str(i) for i in range(15)]+[None]*5
+        frames=np.full((10,182,186,3),160,np.uint8)
+        library={None:np.full((1,26,26,3),160,np.uint8)}
+        for i,f in enumerate(board):
+            if f is None:continue
+            tile=rng.integers(20,230,(5,5,3),dtype=np.uint8).repeat(6,0).repeat(6,1)[:26,:26]
+            library[f]=tile[None]
+            lineups.slot_images(frames,i)[:]=tile
+        lineups.slot_images(frames,8,2,0)[:]=library[board[8]]+18
+        self.assertEqual(lineups.recognize_slots(frames,library,lambda:None),board)
