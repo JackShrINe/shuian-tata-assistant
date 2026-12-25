@@ -345,3 +345,26 @@ class Lineups(unittest.TestCase):
             lineups.slot_images(frames,i)[:]=tile
         lineups.slot_images(frames,8,2,0)[:]=library[board[8]]+18
         self.assertEqual(lineups.recognize_slots(frames,library,lambda:None),board)
+
+    def test_dark_chapter_preserves_character_edges(self):
+        rng=np.random.default_rng(405)
+        board=[None]*5+[str(i) for i in range(15)]+[None]*5
+        old=np.full((10,182,186,3),(121,205,235),np.uint8)
+        new=np.full_like(old,(60,75,93))
+        for i,f in enumerate(board):
+            if f is None:continue
+            tile=rng.integers(0,256,(26,26,3),dtype=np.uint8)
+            for frames in (old,new):
+                slot=lineups.slot_images(frames,i)
+                if i==10:slot[:,2:24,5:21]=tile[2:24,5:21]
+                else:slot[:]=tile
+        self.assertTrue(lineups.board_matches(old,new,board))
+        samples={}
+        lineups.add_slot_samples(samples,board,old)
+        library={k:np.concatenate(v) for k,v in samples.items()}
+        self.assertEqual(lineups.recognize_slots(new,library,lambda:None),board)
+        lineups.slot_images(new,10)[:]=rng.integers(0,256,(26,26,3),dtype=np.uint8)
+        self.assertFalse(lineups.board_matches(old,new,board))
+        with self.assertRaisesRegex(RuntimeError,'第 3 行第 1 列'):
+            lineups.recognize_slots(new,library,lambda:None)
+        self.assertFalse(lineups.sprite_match(old[:,:26,:26],new[:,:26,:26]))

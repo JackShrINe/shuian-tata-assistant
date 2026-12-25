@@ -133,3 +133,42 @@ class Tasks(unittest.TestCase):
         self.session.observe=True
         self.replay(*[('领取通关奖励',(.37,.56))]*3)
         self.session.gesture.assert_not_called()
+
+    def battle_clicks(self,stages,labels,seconds):
+        clock=[0]
+        def capture():
+            clock[0]=next(seconds)
+            return Image.new('RGB',(326,614))
+        self.session.raw_capture.side_effect=capture
+        self.stop.is_set.side_effect=[False]*2*len(labels)+[True,True]
+        auto=Mock()
+        auto.prepare.return_value=False
+        with patch.object(tasks,'mainline',side_effect=labels), \
+             patch.object(tasks,'_battle_stage',side_effect=stages), \
+             patch.object(tasks.time,'monotonic',side_effect=lambda:clock[0]):
+            tasks._loop(self.session,self.stop,self.emit,'main',100,auto)
+        auto.prepare.assert_called_once()
+        auto.apply.assert_not_called()
+
+    def test_one_verified_battle_retry(self):
+        label=('当前阵容出战',(.78,.94))
+        other=('当前阵容出战',(.79,.94))
+        self.battle_clicks([(40,5)]*2,[label,label,other,other,other,('战斗中',None)],iter([0,1,2,3,4.1,5]))
+        self.assertEqual(self.session.gesture.call_count,2)
+        self.assertEqual(self.session.gesture.call_args.args[0],round(.79*326))
+
+    def test_battle_retry_limit(self):
+        with self.assertRaisesRegex(RuntimeError,'已补点一次'):
+            self.battle_clicks([(40,5)]*2,[('当前阵容出战',(.78,.94))]*6,iter([0,1,3,5,8,14]))
+        self.assertEqual(self.session.gesture.call_count,2)
+
+    def test_battle_retry_requires_same_stage_and_button(self):
+        label=('当前阵容出战',(.78,.94))
+        for stages,last in [([(40,5),(40,6)],label),([None],label),([(40,5)],('当前阵容出战',(.68,.94)))]:
+            self.session.gesture.reset_mock()
+            self.battle_clicks(stages,[label,label,last,last],iter([0,1,3,5]))
+            self.session.gesture.assert_called_once()
+
+    def test_battle_transition_never_retries(self):
+        self.battle_clicks([(40,5)],[('当前阵容出战',(.78,.94))]*2+[('未识别',None),('战斗中',None)],iter([0,1,4,6]))
+        self.session.gesture.assert_called_once()

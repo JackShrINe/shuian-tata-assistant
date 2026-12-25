@@ -325,6 +325,25 @@ def record356(auto,board):
     out=LAYOUTS/f'board-{time.time_ns()}.npz'
     np.savez_compressed(out,frames=frames,board=json.dumps(board))
 
+def sprite_scores(current,reference):
+    """Count co-located, similarly coloured detail across paired animation phases.
+    Flat ground contributes no votes. Normalizing by the larger edge count
+    penalizes an unrelated silhouette and the floor rejects tiny fragments.
+    """
+    def edges(images):
+        gray=images.mean(axis=3,dtype=np.float32)
+        x=np.abs(np.diff(gray,axis=2,prepend=gray[:,:,:1]))
+        y=np.abs(np.diff(gray,axis=1,prepend=gray[:,:1,:]))
+        return np.maximum(x,y)>24
+    a,b=edges(current),edges(reference)
+    delta=np.abs(current.astype(np.int16)-reference).sum(axis=3)
+    matched=(a & b & (delta<72)).sum(axis=(1,2))
+    total=np.maximum(a.sum(axis=(1,2)),b.sum(axis=(1,2)))
+    return matched/np.maximum(140,total)
+
+def sprite_match(current,reference):
+    return np.count_nonzero(sprite_scores(current,reference)>=.48)>=np.ceil(len(current)*.5)
+
 def board_matches(refs,frames,full_board=None):
     # identify356 has just verified 15/15. On a full board the 15 occupied
     # positions determine the ten empty positions, even across chapter skins.
@@ -343,13 +362,14 @@ def board_matches(refs,frames,full_board=None):
             b=b[:,ys,xs].astype(np.float32).reshape(len(b),-1)
             dist,idx=cv2.batchDistance(a,b,cv2.CV_32F,normType=cv2.NORM_L1,K=1)
             return dist[:,0]/a.shape[1],idx[:,0]
-        best,_=distances(frames,refs)
+        best,raw_idx=distances(frames,refs)
         if best.min()<=16 and np.percentile(best,20)<=26:continue
         best,idx=distances(soft_frames,soft_refs)
         detail=np.abs(frames[:,ys,xs].astype(np.int16)-refs[idx,ys,xs]).mean(axis=(1,2,3))
         best[detail>42]=np.inf
         if best.min()>20 or np.count_nonzero(best<=24)<np.ceil(len(best)*.2):
-            return False
+            if full_board is None or not sprite_match(frames[:,ys,xs],refs[raw_idx,ys,xs]):
+                return False
     return True
 
 def slot_images(frames,i,dx=0,dy=0):
@@ -421,21 +441,42 @@ def recognize_slots(frames,library,check):
     ranks=rank(current)
     result=[None]*25
     uncertain=[]
-    for i in range(25):
-        first,second=sorted(ranks,key=lambda r:r[1][i])[:2]
+    detailed=current.std(axis=(2,3)).mean(axis=(1,2))>35
+    top=[sorted(ranks,key=lambda r:r[1][i])[:2] for i in range(25)]
+    for i,(first,second) in enumerate(top):
         # Empty samples can veto a character but need no positive colour match.
         # Never fill holes by guessing the top 15 scores.
         if first[0] is None:continue
-        ok=second[1][i]-first[1][i]>=7 and verified(current,first,i,21,.2)
-        if ok or aligned(i,first[0]):
+        margin=second[1][i]-first[1][i]
+        ok=margin>=7 and verified(current,first,i,21,.2)
+        if ok or ((detailed[i] or first[1][i]<30) and aligned(i,first[0])):
             result[i]=first[0]
         else:
-            uncertain.append(i)
+            uncertain.append((not detailed[i],first[1][i],i))
+
+    # A different floor colour can make the correct unit lose the initial
+    # 9x9 ranking. Compare all families at their nearest animation phases.
+    # Never resolve an actually ambiguous strong colour match this way.
+    if result.count(None)>10:
+        for i,tile in enumerate(current):
+            if result[i] is not None or not detailed[i]:continue
+            check()
+            first,second=top[i]
+            if first[1][i]<=21 and second[1][i]-first[1][i]<7:continue
+            votes=[]
+            for family,_,idx,_ in ranks:
+                scores=sprite_scores(tile,library[family][idx[i]])
+                votes.append((float(np.median(scores)),family))
+            best,runner=sorted(votes,key=lambda pair:pair[0],reverse=True)[:2]
+            if best[0]>=.50 and best[0]-runner[0]>=.14:
+                result[i]=best[1]
+
+    uncertain=[i for _,_,i in sorted(uncertain) if result[i] is None]
     if not valid_board(result):
         count=25-result.count(None)
         if count<15 and uncertain:
-            i=uncertain[0]
-            raise RuntimeError(f'第 {i//5+1} 行第 {i%5+1} 列未认清，已确认 {count}/15，保留原阵')
+            positions='、'.join(f'第 {i//5+1} 行第 {i%5+1} 列' for i in uncertain[:15-count])
+            raise RuntimeError(f'{positions}未认清，已确认 {count}/15，保留原阵')
         raise RuntimeError(f'未核实 15 名不同角色（识别到 {count} 个位置），保留原阵')
     return result
 

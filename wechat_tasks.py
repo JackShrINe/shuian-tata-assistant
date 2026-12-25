@@ -167,6 +167,18 @@ def run(session,stop,emit,mode,minutes,change=False,rack=None):
     finally:
         if auto:auto.ocr.close()
 
+def _battle_stage(frame):
+    # Read from the very frame that supplied the 15/15 check and action point.
+    # A failed read only disables the optional retry.
+    from wechat_lineups import Detector,OfflineOcr,badge,canonical
+    ocr=OfflineOcr()
+    try:
+        return badge(frame,Detector(ocr),canonical(frame))[0]
+    except (RuntimeError,cv2.error):
+        return None
+    finally:
+        ocr.close()
+
 def _loop(session,stop,emit,mode,end,auto):
     gold=Gold() if mode=='gold' else None
     read=gold.read if gold else lambda frame:mainline(frame,retry=bool(auto))
@@ -175,6 +187,8 @@ def _loop(session,stop,emit,mode,end,auto):
     previous=last_sent=last_message=None
     unknown=None
     sent_at=0
+    sent_stage=None
+    retried=False
     while not stop.is_set() and time.monotonic()<end:
         raw=session.raw_capture()
         l,t,r,b=session.box()
@@ -184,7 +198,7 @@ def _loop(session,stop,emit,mode,end,auto):
         if now>=end or stop.is_set():break
         key=(label,tuple(round(v*100) for v in point) if point else None)
         # A title moving by one pixel can straddle a rounded coordinate boundary.
-        if label in ('查看总攻','领取通关奖励') and previous and previous[0]==label:
+        if label in ('查看总攻','领取通关奖励','当前阵容出战') and previous and previous[0]==label:
             if all(abs(x-y)<=1 for x,y in zip(key[1],previous[1])):key=previous
         message=('仅观察 · ' if session.observe else '')+label
         if last_sent and last_sent[0]=='领取通关奖励' and label=='未识别':
@@ -205,12 +219,23 @@ def _loop(session,stop,emit,mode,end,auto):
             if label in ('战斗中','地图等待新总攻'):last_sent=None
             if point and key==previous:
                 repeated_reward=label=='领取通关奖励' and last_sent and last_sent[0]==label
-                if repeated_reward or (key==last_sent and label!='下翻列表'):
+                repeat_battle=label=='当前阵容出战' and last_sent and last_sent[0]==label
+                retry=False
+                if repeat_battle and not retried and sent_stage and 3<=now-sent_at<=8:
+                    # Both current frames showed a full lineup and the same
+                    # button. Never re-use an old coordinate or replay a swap.
+                    near=all(abs(x-y)<=1 for x,y in zip(key[1],last_sent[1]))
+                    retry=near and _battle_stage(frame)==sent_stage
+                if repeat_battle and not retry:
+                    if now-sent_at>8:
+                        reason='已补点一次' if retried else '未能核实相同关卡和按钮'
+                        raise RuntimeError(f'出战后仍在上阵页，{reason}，请检查游戏窗口')
+                elif repeated_reward or (key==last_sent and label!='下翻列表' and not retry):
                     if now-sent_at>8:raise RuntimeError('点击后未确认页面变化，避免重复操作')
                 else:
                     if auto and label in ('战败后重试','重新进入上阵页'):
                         needs_change=True
-                    if auto and label=='当前阵容出战':
+                    if auto and label=='当前阵容出战' and not retry:
                         if auto.prepare() is True:
                             # The old battle-button position predates the scroll.
                             previous=last_sent=None
@@ -224,6 +249,12 @@ def _loop(session,stop,emit,mode,end,auto):
                             auto.read()
                             if auto.stage!=planned:raise RuntimeError('换阵后关卡改变')
                             planned=None
+                    if label=='当前阵容出战':
+                        if retry:
+                            emit('仍在同一关上阵页，补点一次出战')
+                        else:
+                            sent_stage=_battle_stage(frame)
+                        retried=bool(retry)
                     x,y=point
                     if not (0<x<1 and 0<y<1):raise RuntimeError('坐标越界')
                     target=t+round((b-t)*.5) if label=='下翻列表' else None
@@ -231,7 +262,7 @@ def _loop(session,stop,emit,mode,end,auto):
                     if gold:
                         gold.sent(label)
                         emit(f'已操作「{label}」，等待确认')
-                    last_sent,sent_at=key,now
+                    last_sent,sent_at=key,time.monotonic()
                     previous=None
                     stop.wait(1.2)
                     continue
