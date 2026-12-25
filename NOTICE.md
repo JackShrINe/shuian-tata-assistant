@@ -15,3 +15,7 @@
 钓鱼标签参考并复用了 tt_fish 的源码（https://github.com/zz11-m/tt_fish），Copyright (C) 2026 zz11-m and contributors.，GPL-3.0-only。快照分支 zz11-m-patch-1，提交 c1263f7e84b77e47974f76ed733772dc6c6c0646。
 
 本包在 third_party/tt_fish 保留对应源码、模板、测试、原 README、LICENSE、NOTICE 及 INTEGRATION.md。改动包括统一ADB界面和触摸适配、截图时标、发送前时机复核、默认仅观察与源文件清单适配；钓鱼识别和相位预测复用原项目。前台UI及Windows空格控制保留为上游源码，不由本整合版运行。上游声明、链接不代表原作者对本整合版背书。分发本修改版请保留来源、改动说明、GPL许可证及对应源码。
+
+## 内置离线文字识别
+
+版本 1.0.1 使用 OpenCV DNN 在本机运行 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 的 PP-OCRv4 检测和中英文识别模型。ONNX 文件原样提取自 [RapidOCR 1.4.4](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) 发行包，字符表从识别模型元数据导出。感谢 PaddleOCR 与 RapidAI 贡献者。随附 [Apache 2.0 许可](assets/ocr/LICENSE.txt)。未调用在线识别服务。

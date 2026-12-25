@@ -13,13 +13,15 @@ d.ellipse((115,99,141,125),fill='#007971')
 for x in (57,124):
     d.arc((x,132,x+75,192),0,180,fill='white',width=15)
 icon.save(out/'water.ico',sizes=[(x,x) for x in (16,24,32,48,64,128,256)])
-resources=[Path('ocr.ps1')]
+resources=[]
 for folder in ('assets','third_party/tt_mainline','third_party/tt_fish/assets','third_party/gold_local/templates'):
-    resources.extend(p for p in Path(folder).rglob('*') if p.suffix in ('.png','.json','.ps1','.wav'))
-resources.extend(Path('data/formation_test').glob('board-*.npz'))
+    resources.extend(p for p in Path(folder).rglob('*') if p.suffix in ('.png','.json','.onnx','.txt','.wav'))
+# Ship only the reference boards from the curated snapshot.
+boards=Path('assets/mainline/reference_boards.txt').read_text(encoding='utf-8').splitlines()
+resources.extend(Path('data/formation_test')/name for name in boards)
 (out/'resources.txt').write_text('\n'.join(p.as_posix() for p in resources),encoding='utf-8')
 with zipfile.ZipFile(out/'sources.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for file in ('app.py desktop_ui.py wechat_backend.py wechat_hunt.py wechat_lineups.py wechat_tasks.py engine.py hunt.py audio_alert.py activity_transport.py fishing_adb.py visual.py adb_backend.py package_check.py package_windows.py LICENSE NOTICE.md requirements.txt assets/hunt/wx/NOTICE.md').split():
+    for file in ('app.py local_ocr.py desktop_ui.py wechat_backend.py wechat_hunt.py wechat_lineups.py wechat_tasks.py engine.py hunt.py audio_alert.py activity_transport.py fishing_adb.py visual.py adb_backend.py package_check.py package_windows.py LICENSE NOTICE.md requirements.txt assets/hunt/wx/NOTICE.md').split():
         z.write(file)
     for p in Path('third_party').rglob('*'):
         if p.is_file() and (p.name in ('LICENSE','NOTICE.md','INTEGRATION.md') or (p.suffix=='.py' and ('tt_fish' not in p.parts or 'fisher' in p.parts))):
@@ -39,7 +41,11 @@ for name in ['water.ico','resources.txt','sources.zip']:
     args+=['--add-data',str((out/name).resolve())+os.pathsep+'.']
 for directory in sorted({p.parent for p in resources}):
     for ext in sorted({p.suffix for p in resources if p.parent==directory}):
-        mask='board-*.npz' if ext=='.npz' else '*'+ext
+        if ext=='.npz':
+            for name in boards:
+                args+=['--add-data',str(directory.resolve()/name)+os.pathsep+directory.as_posix()]
+            continue
+        mask='*'+ext
         args+=['--add-data',str(directory.resolve()/mask)+os.pathsep+directory.as_posix()]
 subprocess.run(args+['app.py'],check=True)
 

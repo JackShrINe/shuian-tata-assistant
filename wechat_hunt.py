@@ -6,7 +6,7 @@ import math,re,time
 import cv2
 import numpy as np
 import hunt
-from third_party.tt_mainline.toolbox.ocr import WindowsOcr
+from local_ocr import OfflineOcr
 
 ASSETS=Path(__file__).parent/'assets/hunt/wx'
 POINTS={'lock':(320,522),'rage':(320,455),'exit':(178,599)}
@@ -45,7 +45,7 @@ def lobby_200(ocr,im):
     return len(values)>=2 and set(values)=={'200'}
 
 def quantity(ocr,im,y):
-    # Repeating the crop gives Windows OCR a text line instead of an isolated glyph.
+    # Repeating the crop gives OCR a text line instead of an isolated glyph.
     from collections import Counter
     roi=im[y-5:y+6,335:345].min(axis=2)
     # Only accept close matches to verified full two-digit crops.
@@ -202,7 +202,7 @@ def tap(session,point):
 def run(session,stop,emit,observe,rage,timeout,auto_next,sound,low=None,regions=None):
     observer=observe or session.observe
     vision=hunt.Vision(regions)
-    ocr=WindowsOcr()
+    ocr=OfflineOcr()
     def log(message):
         emit('status',message);emit('log',message)
     state=Round(rage,timeout)

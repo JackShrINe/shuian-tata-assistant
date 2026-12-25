@@ -63,7 +63,7 @@ class HuntWeChat(unittest.TestCase):
         stop=Mock()
         frames=[scene(),scene(),scene(),scene(active=True),scene(active=True),scene(kill=True),wx.Scene(start=(178,570))]
         stop.wait.side_effect=[False]*len(frames)+[True]
-        with patch.object(wx,'WindowsOcr'),patch.object(wx,'frame'),patch.object(wx,'inspect',side_effect=frames),patch.object(wx,'quantity',side_effect=stocks or [22]),patch.object(wx,'read_coins_mode',return_value=correct):
+        with patch.object(wx,'OfflineOcr'),patch.object(wx,'frame'),patch.object(wx,'inspect',side_effect=frames),patch.object(wx,'quantity',side_effect=stocks or [22]),patch.object(wx,'read_coins_mode',return_value=correct):
             try:wx.run(session,stop,Mock(),observe,True,8,False,False,True)
             except Exception:
                 session.gesture.assert_not_called()
@@ -141,7 +141,7 @@ class HuntWeChat(unittest.TestCase):
         stop.wait.side_effect=[False,False,False,True]
         session=Mock(observe=True)
         emit=Mock()
-        with patch.object(wx,'WindowsOcr'),patch.object(wx,'frame'),patch.object(wx,'inspect',return_value=wx.Scene(start=(204,593))),patch.object(wx.time,'monotonic',side_effect=[0,7,14]):
+        with patch.object(wx,'OfflineOcr'),patch.object(wx,'frame'),patch.object(wx,'inspect',return_value=wx.Scene(start=(204,593))),patch.object(wx.time,'monotonic',side_effect=[0,7,14]):
             wx.run(session,stop,emit,True,True,15,False,False,True)
         session.gesture.assert_not_called()
         self.assertIn('已识别围猎大厅',str(emit.call_args_list))

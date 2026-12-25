@@ -8,7 +8,7 @@ Windows 64 位。可从 [Releases](https://github.com/JackShrINe/shuian-tata-ass
 
 ### 运行和打包
 
-在带有 Tk 的 Windows Python 环境中执行以下命令。文字识别需要系统的简体中文、英文 OCR 组件。
+在带有 Tk 的 Windows Python 环境中执行以下命令。中英文识别使用内置 PP-OCRv4 模型，无需安装 Windows OCR 语言组件。
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -18,7 +18,7 @@ python -m pip install pyinstaller
 python package_windows.py
 ```
 
-输出文件位于 `dist`。构建时会收录 `data/formation_test/board-*.npz`，请在干净副本中打包。仓库只保留随首版打包的棋盘局部样本。四项依赖本机完整截图的回放测试在缺少素材时自动跳过。个人设置和运行日志不随仓库同步。
+输出文件位于 `dist`。构建时只收录 `assets/mainline/reference_boards.txt` 列出的棋盘样本。仓库只保留随首版打包的棋盘局部样本。五项依赖本机完整截图的回放测试在缺少素材时自动跳过。个人设置和运行日志不随仓库同步。
 
 仅供个人学习与非商业交流。使用前请阅读 [来源与许可](NOTICE.md) 和 [夺金模块许可](third_party/gold_local/LICENSE)。
 
@@ -85,7 +85,7 @@ WAV使用Windows异步播放，其他格式通过Windows本机媒体组件播放
 
 ## 安装与启动
 
-需要 Windows、Python 3.10+（含 tkinter）、Pillow、简体中文 Windows OCR，以及已经安装的 MuMu 和 `adb.exe`。
+需要 Windows、Python 3.10+（含 tkinter）、Pillow、内置文字识别模型，以及已经安装的 MuMu 和 `adb.exe`。
 
 下载本仓库并解压，在项目目录运行：
 
@@ -142,7 +142,7 @@ app.py             桌面界面、连接与校准
 adb_backend.py     ADB截图、点击、滑动和应用检查
 engine.py          状态识别、探险流程和图鉴逻辑
 visual.py          图像锚点匹配
-ocr.ps1            Windows OCR
+local_ocr.py       离线文字识别
 assets/            识别用的局部游戏画面样本
 data/              首次运行后生成的个人图鉴、设备绑定与设置
 ```

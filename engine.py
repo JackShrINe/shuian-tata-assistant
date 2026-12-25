@@ -1,4 +1,4 @@
-import json, os, re, subprocess, tempfile, time, math
+import json, os, re, time, math
 from pathlib import Path
 from PIL import ImageOps
 import visual
@@ -10,7 +10,6 @@ DATA=(Path(os.environ.get('LOCALAPPDATA') or Path.home())/'水岸塔塔游戏助
 DATA.mkdir(parents=True,exist_ok=True)
 CATALOG=DATA/'catalog.json'
 CONFIG=DATA/'settings.json'
-OCR_SCRIPT=ROOT/'ocr.ps1'
 LAST_DETECTION={}
 CURRENT_KIND='unknown'
 SESSION=None
@@ -38,20 +37,10 @@ def atomic_save(path, data):
     os.replace(tmp, path)
 
 def ocr(im):
-    name = None
-    try:
-        with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as f:
-            name = f.name
-        im.save(name)
-        p = subprocess.run(['powershell.exe','-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(OCR_SCRIPT),'-ImagePath',name], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
-        if p.returncode:
-            raise RuntimeError('Windows OCR 出错：' + p.stderr.decode('utf-8', errors='replace')[-500:])
-        data = json.loads(p.stdout.decode('utf-8-sig'))
-        return data.get('lines', []) or []
-    finally:
-        if name:
-            try: os.unlink(name)
-            except OSError: pass
+    import cv2
+    import numpy as np
+    from local_ocr import lines
+    return lines(cv2.cvtColor(np.asarray(im.convert('RGB')),cv2.COLOR_RGB2BGR))
 
 def compact(s):
     return re.sub(r'\s+', '', s).replace('％','%').replace('＋','+')

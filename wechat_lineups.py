@@ -9,7 +9,7 @@ from third_party.tt_mainline.toolbox.mainline_guides import (
 from functools import lru_cache
 from third_party.tt_mainline.toolbox.mainline_vision import Detector
 from third_party.tt_mainline.toolbox.mainline_formation import Portraits,card_selected
-from third_party.tt_mainline.toolbox.ocr import WindowsOcr
+from local_ocr import OfflineOcr
 from third_party.tt_mainline.match import locate
 from third_party.tt_mainline.toolbox.mainline_catalog import backup_name
 
@@ -96,7 +96,7 @@ def badge(frame,detector,normalized=None):
     raise RuntimeError('未读清关卡号，请确认顶部数字完整可见')
 
 def lookup(session):
-    o=WindowsOcr()
+    o=OfflineOcr()
     try:
         raw=native(session)
         return badge(raw,Detector(o),canonical(raw))[0]
@@ -209,7 +209,7 @@ class Auto:
         self.stop=stop
         self.emit=emit
         self.until=until
-        self.ocr=WindowsOcr()
+        self.ocr=OfflineOcr()
         self.detector=Detector(self.ocr)
         self.portraits=Portraits(ROOT)
         self.sprites=family_by_sprite()

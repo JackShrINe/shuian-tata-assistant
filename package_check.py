@@ -13,7 +13,7 @@ def check(app):
         assert wechat_tasks.template('battle',1).size
         vision.matches(w.np.zeros((622,356,3),w.np.uint8),'gold_applied',(0,0,356,622))
         fishing_adb.components()[2](fishing_adb.SOURCE/'assets/templates')
-        assert (engine.ROOT/'ocr.ps1').exists()
+        assert not list(engine.ROOT.rglob('*.ps1'))
         assert list(w.BUNDLED_LAYOUTS.glob('board-*.npz'))
         with zipfile.ZipFile(engine.ROOT/'sources.zip') as z:
             assert z.testzip() is None and 'app.py' in z.namelist()
@@ -21,8 +21,16 @@ def check(app):
             assert (engine.ROOT/asset).exists(),asset
         portraits=w.Portraits(w.ROOT)
         portraits.load(w.family_by_sprite(),cached_only=True)
-        ocr=w.WindowsOcr()
-        try:ocr.read([('en-US',w.np.zeros((40,100),w.np.uint8))])
+        ocr=w.OfflineOcr()
+        try:
+            from PIL import Image
+            import local_ocr
+            label=wechat_hunt.template('wx200')
+            assert '200' in local_ocr.read_text(label)
+            test=w.np.full((90,250,3),255,w.np.uint8)
+            w.cv2.putText(test,'37-25',(20,57),w.cv2.FONT_HERSHEY_SIMPLEX,1.4,(0,0,0),2)
+            assert ocr.read([('en-US',test)])[0]=='37-25'
+            assert any(row['text']=='37-25' for row in engine.ocr(Image.fromarray(test)))
         finally:ocr.close()
         result.write_text('OK',encoding='utf-8')
     except Exception:

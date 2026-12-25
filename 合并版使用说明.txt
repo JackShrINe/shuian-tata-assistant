@@ -13,7 +13,7 @@ F9/停止只停止助手继续操作，不能停止游戏自身已经开启的�
 本次不修改游戏操作及自动判断逻辑，只调整描述与声音提醒。
 
 【启动与迁移】
-安装 Python 3.10+（含 tkinter）及简体中文Windows OCR，准备已经安装的MuMu和adb.exe。
+安装 Python 3.10+（含 tkinter）及 requirements.txt 中的依赖，准备已经安装的MuMu和adb.exe。
 在本目录终端运行：python -m pip install -r requirements.txt
 然后双击“启动活动助手.bat”，或运行 python app.py。
 本包不含免安装exe或私人图鉴。旧助手保留，不要同时用两个助手操作同一实例。
