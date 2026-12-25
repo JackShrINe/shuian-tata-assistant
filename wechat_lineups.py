@@ -348,8 +348,10 @@ def board_matches(refs,frames):
             return False
     return True
 
-def slot_images(frames,i):
+def slot_images(frames,i,dx=0,dy=0):
     x,y=slot356(i)
+    x+=dx
+    y+=dy
     return frames[:,y-168:y-142,x-97:x-71]
 
 def valid_board(board):
@@ -364,28 +366,48 @@ def add_slot_samples(samples,board,frames):
             group.append(slot_images(frames[::3],i).copy())
 
 def recognize_slots(frames,library,check):
-    # Shortlist by color and shape, then verify unblurred pixels independently.
+    # Compare all phases at a single fixed offset per slot. Only a failed
+    # centre match pays for alignment. Gesture coordinates never change.
     def features(batch):
         return np.stack([cv2.resize(im,(9,9),interpolation=cv2.INTER_AREA)
                          for im in batch]).reshape(len(batch),-1).astype(np.float32)
+    if len(library)<2:raise RuntimeError('角色样本不足，保留原阵')
+    refs={f:features(images) for f,images in library.items()}
+
+    def rank(batch):
+        flat=features(batch.reshape(-1,26,26,3))
+        ranks=[]
+        for family,ref in refs.items():
+            check()
+            d,idx=cv2.batchDistance(flat,ref,cv2.CV_32F,normType=cv2.NORM_L1,K=1)
+            scores=d.reshape(len(batch),len(frames))/flat.shape[1]
+            ranks.append((family,np.percentile(scores,20,axis=1),idx.reshape(scores.shape),scores))
+        return ranks
+
+    def verified(batch,entry,index,limit,ratio):
+        family,dist,idx,scores=entry
+        detail=np.abs(batch[index].astype(np.int16)-library[family][idx[index]]).mean(axis=(1,2,3))
+        good=(scores[index]<=23)&(detail<=42)
+        return dist[index]<=limit and good.sum()>=np.ceil(len(frames)*ratio)
+
+    def aligned(i,expected):
+        batch=np.stack([slot_images(frames,i,dx,dy)
+                        for dy in range(-2,3) for dx in range(-3,4)])
+        # Compare each family at its own best offset, not just the winner's.
+        best,other=sorted(rank(batch),key=lambda r:r[1].min())[:2]
+        j=int(best[1].argmin())
+        return (best[0]==expected and other[1].min()-best[1][j]>=7
+                and verified(batch,best,j,16,.4))
+
     current=np.stack([slot_images(frames,i) for i in range(25)])
-    flat=features(current.reshape(-1,26,26,3))
-    ranks=[]
-    for family,refs in library.items():
-        check()
-        d,idx=cv2.batchDistance(flat,features(refs),cv2.CV_32F,normType=cv2.NORM_L1,K=1)
-        scores=d.reshape(25,len(frames))/flat.shape[1]
-        ranks.append((family,np.percentile(scores,20,axis=1),idx.reshape(25,len(frames)),scores))
+    ranks=rank(current)
     result=[]
     for i in range(25):
-        if len(ranks)<2:raise RuntimeError('角色样本不足，保留原阵')
         first,second=sorted(ranks,key=lambda r:r[1][i])[:2]
-        family,dist,idx,scores=first
-        detail=np.abs(current[i].astype(np.int16)-library[family][idx[i]]).mean(axis=(1,2,3))
-        good=(scores[i]<=23)&(detail<=42)
-        if dist[i]>21 or second[1][i]-dist[i]<7 or good.sum()<np.ceil(len(frames)*.2):
+        ok=second[1][i]-first[1][i]>=7 and verified(current,first,i,21,.2)
+        if not ok and not aligned(i,first[0]):
             raise RuntimeError(f'第 {i//5+1} 行第 {i%5+1} 列未认清，保留原阵')
-        result.append(family)
+        result.append(first[0])
     if not valid_board(result):
         raise RuntimeError('未核实 15 名不同角色，保留原阵')
     return result

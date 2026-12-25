@@ -281,3 +281,24 @@ class Lineups(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'未认清'):read()
         lineups.slot_images(new,0)[:]=lineups.slot_images(new,1)
         with self.assertRaisesRegex(RuntimeError,'15 名不同角色'):read()
+
+    def test_slot_alignment_keeps_identity_and_rejects_lookalikes(self):
+        rng=np.random.default_rng(3868)
+        board=[None]*5+[str(i) for i in range(15)]+[None]*5
+        frames=np.full((10,182,186,3),170,np.uint8)
+        library={None:np.full((1,26,26,3),170,np.uint8)}
+        for i,f in enumerate(board):
+            if f is None:continue
+            tile=rng.integers(0,256,(5,5,3),dtype=np.uint8).repeat(6,0).repeat(6,1)[:26,:26]
+            library[f]=tile[None]
+            dx,dy={7:(2,0),10:(3,1),15:(-2,-2)}.get(i,(0,0))
+            lineups.slot_images(frames,i,dx,dy)[:]=tile
+        def read():return lineups.recognize_slots(frames,library,lambda:None)
+        self.assertEqual(read(),board)
+        # A rival with an equally good match at a different offset must block.
+        # Match only after alignment, with neither candidate strong at centre.
+        library['similar']=lineups.slot_images(frames,7,3,0)[:1].copy()
+        with self.assertRaisesRegex(RuntimeError,'第 2 行第 3 列'):read()
+        del library['similar']
+        lineups.slot_images(frames,7)[:]=0
+        with self.assertRaisesRegex(RuntimeError,'第 2 行第 3 列'):read()
