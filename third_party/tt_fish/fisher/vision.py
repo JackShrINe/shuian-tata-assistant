@@ -77,30 +77,48 @@ class Detector:
                    for template in self.claim_button_masks)
 
     def match(self, img, name):
+        return self.match_position(img, name)[0]
+
+    def match_position(self, img, name):
         template, (x1, y1, x2, y2), pad = self.templates[name]
-        roi = img[max(0, y1-pad):min(H, y2+pad), max(0, x1-pad):min(W, x2+pad)]
+        left, top = max(0, x1-pad), max(0, y1-pad)
+        roi = img[top:min(H, y2+pad), left:min(W, x2+pad)]
         score = cv2.matchTemplate(roi, template, cv2.TM_CCOEFF_NORMED)
-        return float(cv2.minMaxLoc(score)[1])
+        _, best, _, (x, y) = cv2.minMaxLoc(score)
+        return float(best), left+x-x1, top+y-y1
 
     @staticmethod
-    def track_bounds(hsv):
+    def track_bounds(hsv, dx=0, dy=0):
         # 读取轨道两侧深色外框；统一以可见全宽为比例单位，不能混用截图宽度。
-        band=hsv[395:410,77:266,2]<55
+        band=hsv[395+dy:410+dy,77+dx:266+dx,2]<55
         columns=np.flatnonzero(np.sum(band,axis=0)>=3)
-        if len(columns)<8 or float(np.mean(band))>.65:
+        if float(np.mean(band))>.65:
             return None,None
-        left,right=int(columns[0])+77,int(columns[-1])+77
-        if not 120<=right-left<=188:
-            return None,None
-        return float(left),float(right)
+        # 裁边会把轨道横向拉长，任一端都可能超出标准窄带。
+        # 上下边框连续，只允许鱼漂宽度的缺口，跳过单独的聊天按钮。
+        rim = np.any(hsv[384+dy:421+dy,:,2] < 55, axis=0)
+        rim_columns = np.flatnonzero(rim)
+        for run in np.split(rim_columns, np.flatnonzero(np.diff(rim_columns) > 16)+1):
+            if not len(run):
+                continue
+            left, right = int(run[0]), int(run[-1])
+            if left < 150+dx < right and 140 <= right-left <= 226:
+                return float(left),float(right)
+        if len(columns)>=8:
+            left,right=int(columns[0])+77+dx,int(columns[-1])+77+dx
+            if 120<=right-left<=188:
+                return float(left),float(right)
+        return None,None
 
     @staticmethod
     def timing_geometry(hsv):
         return Detector.timing_details(hsv)[:4]
 
     @staticmethod
-    def timing_details(hsv):
-        x0, y0, x1, y1 = 77, 376, 266, 426
+    def timing_details(hsv, dx=0, dy=0, track=None):
+        x0, y0, x1, y1 = 77+dx, 376+dy, 266+dx, 426+dy
+        if track is not None:
+            x0, x1 = max(0, int(track[0])-2), min(W, int(track[1])+3)
         roi = hsv[y0:y1, x0:x1]
         red = (((roi[:, :, 0] < 13) | (roi[:, :, 0] > 172)) &
                (roi[:, :, 1] > 120) & (roi[:, :, 2] > 95)).astype(np.uint8)
@@ -109,20 +127,20 @@ class Detector:
         for i in range(1, n):
             x, y, w, h, area = map(int, stats[i])
             # 红色鱼漂会被白色描边/高光分成几段；主体可能比高度稍宽。
-            crosses_track = y+y0 < 411 and y+y0+h > 394
+            crosses_track = y+y0 < 411+dy and y+y0+h > 394+dy
             if 2 <= w <= 22 and 10 <= h <= 40 and area >= 25 and h >= w*.55 and crosses_track:
                 markers.append((int(area), float(centers[i][0] + x0), float(x+x0-1), float(x+x0+w)))
         best = max(markers) if markers else None
         marker = best[1] if best else None
         bounds = best[2:] if best else (None, None)
         # 黄色必须为横向色块，且位于窄轨道内部；紫色拉钩面板在外层优先排除。
-        yellow = cv2.inRange(hsv[391:414, x0:x1], (18, 95, 160), (38, 255, 255))
+        yellow = cv2.inRange(hsv[391+dy:414+dy, x0:x1], (18, 95, 160), (38, 255, 255))
         n, labels, stats, centers = cv2.connectedComponentsWithStats(yellow)
         parts = []
         for i in range(1, n):
             x, y, w, h, area = map(int, stats[i])
             if w >= 2 and 4 <= h <= 18 and area >= 10:
-                parts.append((x+x0, x+x0+w-1, y+391, h, area))
+                parts.append((x+x0, x+x0+w-1, y+391+dy, h, area))
         if not parts:
             return marker, None, None, False, *bounds
         # 浮标可能遮挡黄色条；合并同一行、相隔不超过浮标宽度的两段。
@@ -180,16 +198,23 @@ class Detector:
             return Observation("RESULT", score("weight"), scores=scores, variant="record"), img
         if panel_purple > 0.35 and purple > 0.16 and score("bite") >= self.threshold:
             return Observation("BITE", score("bite"), scores=scores), img
-        if purple > 0.16 and panel_purple < 0.25:
-            cap_score = score("cap")
-            if cap_score < self.threshold:
-                # 鱼漂经过右端会挡住原模板，使用未被遮挡的左端复核。
-                cap_score = max(cap_score, score("cap_left"))
+        # 按钮闪光时紫色面积会短暂变小。成功动画仍有轨道，但上方出现紫色文字。
+        if purple > .10 and panel_purple < .10:
+            # 浮标可能挡住任一端，两个端帽中更清晰的一个作为轨道锚点。
+            caps = []
+            for name in ("cap", "cap_left"):
+                match = self.match_position(img, name)
+                scores[name] = match[0]
+                caps.append(match)
+            cap_score, dx, dy = max(caps)
             if cap_score >= self.threshold:
-                marker, target, y, clear, ml, mr = self.timing_details(hsv)
-                tl,tr=self.track_bounds(hsv)
-                return Observation("TIMING", cap_score, marker, target, y, clear, scores,
-                                   marker_left=ml, marker_right=mr,track_left=tl,track_right=tr), img
+                tl,tr=self.track_bounds(hsv, dx, dy)
+                marker, target, y, clear, ml, mr = self.timing_details(
+                    hsv, dx, dy, (tl,tr) if tl is not None else None)
+                if purple > .16 or (cap_score >= .85 and tl is not None
+                                    and marker is not None and target is not None):
+                    return Observation("TIMING", cap_score, marker, target, y, clear, scores,
+                                       marker_left=ml, marker_right=mr,track_left=tl,track_right=tr), img
         if green > 0.20 and score("idle") >= self.threshold:
             return Observation("IDLE", score("idle"), scores=scores), img
         if float(np.mean(btn[:, :, 1])) < 55 and score("wait") >= self.threshold:

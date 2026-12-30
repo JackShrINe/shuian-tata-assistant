@@ -2,19 +2,21 @@
 import tkinter as tk
 from tkinter import ttk
 import time
+import sys
 
 INK='#20354b'
 MUTED='#536b80'
 ACCENT='#08786e'
 BG='#edf2f6'
 WHITE='#ffffff'
-FONT=('Microsoft YaHei UI',-14)
+MAC=sys.platform=='darwin'
+FONT=('PingFang SC' if MAC else 'Microsoft YaHei UI',-14)
 BOLD=(*FONT,'bold')
 
 
 def setup(root,wechat):
     root.geometry(f"{min(712 if wechat else 920,root.winfo_screenwidth()-40)}x{min(628,root.winfo_screenheight()-100)}")
-    root.minsize(504 if wechat else 840,400 if wechat else 480)
+    root.minsize((570 if MAC else 504) if wechat else 840,400 if wechat else 480)
     root.configure(bg=BG)
     style=ttk.Style(root)
     style.theme_use('clam')
@@ -27,19 +29,22 @@ def setup(root,wechat):
         style.map(name+'.TButton',background=[('pressed',hover),('active',hover)])
     style.configure('TCheckbutton',padding=(1,3))
     style.map('TCheckbutton',background=[('active','#e8f6f3')])
-    # Clam draws an X. Borrow the native tick without changing the rest of the theme.
-    source=next(t for t in ('vista','winnative','default') if t in style.theme_names())
-    style.element_create('Native.Checkbutton.indicator','from',source,'Checkbutton.indicator')
-    style.layout('TCheckbutton',[
-        ('Checkbutton.padding',{'sticky':'nswe','children':[
-            ('Native.Checkbutton.indicator',{'side':'left'}),
-            ('Checkbutton.focus',{'side':'left','sticky':'w','children':[
-                ('Checkbutton.label',{'sticky':'nswe'})]})]})])
+    # Keep clam's indicator when a native Windows tick is unavailable.
+    source=next((t for t in ('vista','winnative') if t in style.theme_names()),None)
+    if source:
+        style.element_create('Native.Checkbutton.indicator','from',source,'Checkbutton.indicator')
+        style.layout('TCheckbutton',[
+            ('Checkbutton.padding',{'sticky':'nswe','children':[
+                ('Native.Checkbutton.indicator',{'side':'left'}),
+                ('Checkbutton.focus',{'side':'left','sticky':'w','children':[
+                    ('Checkbutton.label',{'sticky':'nswe'})]})]})])
     style.configure('TNotebook',bordercolor=BG,lightcolor=WHITE,darkcolor=WHITE)
     style.configure('TNotebook',background=BG,borderwidth=0,tabmargins=0)
     style.configure('TNotebook.Tab',padding=(12,5),bordercolor=BG,lightcolor=BG,darkcolor=BG,background=BG,foreground=MUTED,borderwidth=0)
     style.map('TNotebook.Tab',background=[('selected',ACCENT),('active','#dce8ef')],foreground=[('selected',WHITE)])
-    style.configure('TEntry',padding=3,bordercolor='#ccd9e2')
+    style.configure('TEntry',padding=3,bordercolor='#ccd9e2',fieldbackground=WHITE,insertcolor=INK)
+    if MAC:
+        style.map('TCombobox',fieldbackground=[('readonly',WHITE)],foreground=[('readonly',INK)])
     style.configure('TScrollbar',arrowsize=12,background='#d6e1e9',troughcolor='#f3f6f8',borderwidth=0)
     root.option_add('*Entry.font',FONT)
     root.option_add('*TCombobox.font',FONT)
@@ -75,10 +80,14 @@ class Pages(ttk.Notebook):
         self.winfo_toplevel().bind('<MouseWheel>',scroll,add='+')
         return page
 
-    def select(self,tab_id=None):
+    @staticmethod
+    def tab_frame(tab_id):
         if isinstance(tab_id,ttk.Frame) and isinstance(tab_id.master,tk.Canvas):
-            tab_id=tab_id.master.master
-        return super().select(tab_id)
+            return tab_id.master.master
+        return tab_id
+
+    def select(self,tab_id=None):
+        return super().select(self.tab_frame(tab_id))
 
 
 def flow(row,children,width):
@@ -111,6 +120,7 @@ class ActivityLog:
         ttk.Label(header,text='运行记录',font=BOLD).pack(side='left')
         self.follow=tk.BooleanVar(value=True)
         self.large=False
+        self.compact=False
         def toggle():
             self.large=not self.large
             button.configure(text='收起' if self.large else '展开')
@@ -132,12 +142,18 @@ class ActivityLog:
         self.text.pack(fill='both',expand=True)
         self.empty=tk.Label(self.text,text='等待任务启动，运行记录将在这里显示',font=FONT,fg='#a5bacb',bg='#162a3b')
         self.empty.place(relx=.5,rely=.5,anchor='center')
-        self.text.tag_configure('time',foreground='#6dd4c6',font=('Consolas',-14))
+        self.text.tag_configure('time',foreground='#6dd4c6',font=('Menlo' if MAC else 'Consolas',-14))
         def resize(event=None):
             if event and event.widget!=root:return
             height=root.winfo_height()
-            body.configure(height=min(int(height*.42),height-290) if self.large else max(82,min(160,int(height*.19))))
+            if self.compact and not self.large and height < 555:
+                body.pack_forget()
+            else:
+                if not body.winfo_manager():body.pack(fill='x')
+                normal=58 if self.compact else max(82,min(160,int(height*.19)))
+                body.configure(height=min(int(height*.42),height-290) if self.large else normal)
             if self.follow.get():self.text.see('end')
+        self.resize=resize
         self.text.bind('<Configure>',lambda e:self.text.see('end') if self.follow.get() else None)
         root.bind('<Configure>',resize,add='+')
         def manual_scroll(*args):

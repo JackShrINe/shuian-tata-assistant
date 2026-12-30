@@ -111,6 +111,13 @@ class Controller:
         self.shot_target = None
         self.round_reset_seen = False
 
+    def capture_gap(self):
+        """Break the confirmation streak, keeping task limits and input locks."""
+        self.candidate = "UNKNOWN"
+        self.candidate_count = 0
+        self.pending_timing = None
+        self.phase.discard_prediction()
+
     @staticmethod
     def distance(a, b):
         return max(abs(a[0]-b[0]), abs(a[1]-b[1]))

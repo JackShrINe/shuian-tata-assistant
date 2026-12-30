@@ -53,10 +53,26 @@ def native(session):
     im=session.raw_capture()
     return cv2.cvtColor(np.asarray(im.crop(session.box())),cv2.COLOR_RGB2BGR)
 
+@lru_cache(None)
+def _icon(name):
+    return cv2.imdecode(np.frombuffer((ROOT/(name+'.png')).read_bytes(),np.uint8),0)
+
+def _formation_bounds(frame):
+    # A complete 625x1113 game is slightly taller than the original 356x622.
+    # Distinguish extra game height from an untrimmed title bar using two
+    # independent controls, in the same coordinate system as badge().
+    gray=cv2.resize(cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY),(432,755),interpolation=cv2.INTER_CUBIC)
+    label=locate(gray,_icon('formation'),(15,424,136,471),.78,lit=True)
+    tab=locate(gray,_icon('all'),(0,622,86,690),.80,lit=True)
+    return (label and tab and abs(label[1]-449)<=10 and abs(tab[1]-657)<=10
+            and abs(label[0]-76)<=6 and abs(tab[0]-37)<=6)
+
 def canonical(frame):
     h,w=frame.shape[:2]
-    if abs(h/w-622/356)>.03:
+    if not w or not h or not .48<w/h<.66:
         raise RuntimeError(f'游戏区 {w}×{h} 比例异常，请重新绑定并确认已排除微信工具栏')
+    if abs(h/w-622/356)>.03 and not _formation_bounds(frame):
+        raise RuntimeError(f'游戏区 {w}×{h} 比例异常或未确认上阵页，请选「全部」并检查微信工具栏')
     if (w,h)==(356,622):return frame
     return cv2.resize(frame,(356,622),interpolation=cv2.INTER_CUBIC)
 
@@ -216,8 +232,8 @@ class Auto:
         self.tried={}
         self.stage=None
         self.cleared=False
-        self.icons={k:cv2.imdecode(np.frombuffer((ROOT/(k+'.png')).read_bytes(),np.uint8),0)
-                    for k in ('all','formation')}
+        self.icons={k:_icon(k) for k in ('all','formation')}
+        self.rack_frame=None
 
     def check(self):
         if self.stop.is_set() or time.monotonic()>=self.until:raise RuntimeError('换阵中止')
@@ -234,6 +250,9 @@ class Auto:
         texts=self.ocr.read([('en-US',g[435:462,114:161]),('en-US',g[438:458,112:164])])
         values={int(m[1]) for t in texts if (m:=re.fullmatch(r'(\d{1,2})/15',''.join(t.split())))}
         if values!={count}:raise RuntimeError(f'未核实上阵人数 {count}/15，暂停换阵')
+        # Keep only the source for this exact normalized frame. Native card
+        # outlines and artwork survive fractional DPI resampling better.
+        self.rack_frame=(im,raw)
         return im,g
 
     def move(self,point,end=None,*,settle=.68):
@@ -258,9 +277,12 @@ class Auto:
 def slot356(index):
     return 105+36*(index%5),174+36*(index//5)
 
-def cards356(auto,im,wanted):
+def _card_columns(im):
     gray=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY)
-    edges=np.flatnonzero(np.minimum(*[(gray[y+8:y+54]<76).mean(axis=0) for y in (385,449)])>.86)
+    h,width=gray.shape
+    rows=[gray[round((y+8)*h/622):round((y+54)*h/622)] for y in (385,449)]
+    edges=np.flatnonzero(np.minimum(*[(row<76).mean(axis=0) for row in rows])>.86)
+    edges=np.unique(np.rint(edges*356/width).astype(int))
     spans=[]
     for v in edges:
         x=int(v)
@@ -268,13 +290,21 @@ def cards356(auto,im,wanted):
         if any(49<=r-x<=52 for r in edges) and any(56<=abs(x-r)<=59 for r in edges):
             spans.append(x)
     if spans and spans[0] in (66,67,68):spans.insert(0,10)
+    return spans
+
+def cards356(auto,im,wanted):
+    pair=getattr(auto,'rack_frame',None)
+    raw=pair[1] if isinstance(pair,tuple) and pair[0] is im and pair[1].shape[1]>356 else im
+    h,width=raw.shape[:2]
+    spans=_card_columns(raw)
     sprites={k:v for k,v in auto.sprites.items() if v in wanted}
     result={}
     for x in spans:
         for y in (385,449):
             auto.check()
             for l,t,r,b in ((2,5,49,54),(1,1,51,60),(4,11,48,52)):
-                crop=im[y+t:y+b,x+l:x+r]
+                crop=raw[round((y+t)*h/622):round((y+b)*h/622),
+                         round((x+l)*width/356):round((x+r)*width/356)]
                 best=auto.portraits.identify(crop,sprites)
                 if best:
                     verify=best if len(sprites)==len(auto.sprites) else auto.portraits.identify(crop,auto.sprites)
@@ -390,8 +420,8 @@ def add_slot_samples(samples,board,frames):
             group.append(slot_images(frames[::3],i).copy())
 
 def recognize_slots(frames,library,check):
-    # Compare all phases at a single fixed offset per slot. Only a failed
-    # centre match pays for alignment. Gesture coordinates never change.
+    # Try a fixed offset first. Only a failed centre match pays for
+    # alignment. Gesture coordinates never change.
     def features(batch):
         return np.stack([cv2.resize(im,(9,9),interpolation=cv2.INTER_AREA)
                          for im in batch]).reshape(len(batch),-1).astype(np.float32)
@@ -430,12 +460,23 @@ def recognize_slots(frames,library,check):
         batch=np.stack([slot_images(frames,i,dx,dy)
                         for dy in range(-2,3) for dx in range(-3,4)])
         # Compare each family at its own best offset, not just the winner's.
-        best,other=sorted(rank(batch),key=lambda r:r[1].min())[:2]
+        best,*others=sorted(rank(batch),key=lambda r:r[1].min())
         j=int(best[1].argmin())
-        margin=other[1].min()-best[1][j]
+        margin=others[0][1].min()-best[1][j]
         if best[0]!=expected or margin<7:return False
         if verified(batch,best,j,16,.4):return True
-        return margin>=12 and verified(batch,best,j,20,.5,shape=True)
+        if margin>=12 and verified(batch,best,j,20,.5,shape=True):return True
+        # Animated poses may move several pixels during a sample. Accept a
+        # changing local offset only when the same family wins decisively in
+        # every frame, and validate the strongest poses against raw detail.
+        if len(frames)<10 or margin<15:return False
+        offsets=best[3].argmin(axis=0)
+        rows=np.arange(len(frames))
+        scores=best[3][offsets,rows]
+        rivals=np.minimum.reduce([entry[3].min(axis=0) for entry in others])
+        if np.any(rivals-scores<7) or np.median(rivals-scores)<10:return False
+        moving=(best[0],[np.percentile(scores,20)],best[2][offsets,rows][None],scores[None])
+        return verified(batch[offsets,rows][None],moving,0,23,.20,shape=True)
 
     current=np.stack([slot_images(frames,i) for i in range(25)])
     ranks=rank(current)

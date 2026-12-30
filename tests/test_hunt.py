@@ -491,6 +491,7 @@ class QuickSoundTests(unittest.TestCase):
         alarm.step(Observation(scene='lobby'),.4)
         self.assertTrue(alarm.step(frame(bosses=(1,)),.6))
 
+    @unittest.skipUnless(sys.platform=='win32','Windows audio')
     def test_beep_is_short_and_does_not_use_audio_file(self):
         import app
         ui=app.App.__new__(app.App);ui.q=Mock();ui.hunt_audio_path=''

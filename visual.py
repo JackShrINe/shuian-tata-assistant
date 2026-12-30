@@ -8,6 +8,13 @@ _templates=None
 _SAT=[255 if n<105 else 0 for n in range(256)]
 _VALUE=[255 if n>165 else 0 for n in range(256)]
 
+class BlankFrame(RuntimeError):
+    """A transient blank capture, distinct from a changed or missing window."""
+
+def portrait_game_size(width, height):
+    """The WeChat canvas can grow vertically without changing the UI scale."""
+    return height > 0 and .48 < width / height < .66
+
 def _white(image,min_value=165,bright=False):
     hsv=image.resize((96,32),Image.Resampling.BILINEAR).convert('HSV')
     _,s,v=hsv.split()

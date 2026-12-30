@@ -5,9 +5,15 @@ import visual
 
 ROOT=Path(__file__).resolve().parent
 import sys
-DATA=(Path(os.environ.get('LOCALAPPDATA') or Path.home())/'水岸塔塔游戏助手'
-      if getattr(sys,'frozen',False) else ROOT/'data')
+if sys.platform == 'darwin':
+    DATA=Path.home()/'Library'/'Application Support'/'水岸塔塔游戏助手'
+elif getattr(sys,'frozen',False):
+    DATA=Path(os.environ.get('LOCALAPPDATA') or Path.home())/'水岸塔塔游戏助手'
+else:
+    DATA=ROOT/'data'
 DATA.mkdir(parents=True,exist_ok=True)
+if sys.platform=='darwin' or getattr(sys,'frozen',False):
+    os.environ['TT_FISH_DATA_DIR']=str(DATA/'fishing')
 CATALOG=DATA/'catalog.json'
 CONFIG=DATA/'settings.json'
 LAST_DETECTION={}
@@ -380,7 +386,9 @@ class Runner:
         unknown_next_space=None
         next_scan=0
         last_treasure_read=None
-        self.q.put(('status','仅观察检查中，不发送游戏按键。' if observe else '自动探险运行中；Windows 切换窗口不暂停；F9 可停止。'))
+        running=('自动探险运行中，请保持游戏在前台。按住 ⌃⌥⌘ 停止。' if sys.platform=='darwin'
+                 else '自动探险运行中，Windows 切换窗口不暂停。F9 可停止。')
+        self.q.put(('status','仅观察检查中，不发送游戏按键。' if observe else running))
         while not self.stop.is_set():
             remaining=next_scan-time.monotonic()
             if remaining>0 and not wait_game(hwnd,self.stop,remaining): return
@@ -413,7 +421,7 @@ class Runner:
             if repeat<2: continue
             if kind=='unknown':
                 if observe:
-                    self.q.put(('status','仅观察：当前画面未知，没有后台点击继续。'));return
+                    self.q.put(('status','仅观察，当前画面未知，未点击继续。'));return
                 now=time.monotonic()
                 if now-unknown_since>=60: raise RuntimeError('连续 1 分钟仍无法识别画面，已暂停，不再尝试继续。')
                 if now>=unknown_next_space:
@@ -422,9 +430,9 @@ class Runner:
                     finished=time.monotonic()
                     interval=1 if finished-unknown_since<20 else 5
                     unknown_next_space=finished+interval
-                    self.q.put(('log',f'未知画面已持续 {int(now-unknown_since)} 秒：后台点击继续，{interval} 秒后仍未知再尝试。'))
+                    self.q.put(('log',f'未知画面已持续 {int(now-unknown_since)} 秒，点击继续，{interval} 秒后仍未知再尝试。'))
                 interval=1 if now-unknown_since<20 else 5
-                self.q.put(('status',f'未知画面恢复中：{int(now-unknown_since)}/60 秒，当前每隔 {interval} 秒尝试继续；F9 可停止。'))
+                self.q.put(('status',f'未知画面恢复中 {int(now-unknown_since)}/60 秒，每隔 {interval} 秒尝试继续。可随时点停止。'))
                 continue
             if unknown_since is not None:
                 self.q.put(('log','画面已重新确认，停止未知画面继续重试。'))
@@ -444,10 +452,10 @@ class Runner:
                     self.q.put(('status','已回到活动主页，单局模式暂停。')); return
                 protected=False; pending={}; recorded=False; entered=True; saw_expedition=False
                 if not send_key(hwnd,'space',self.stop): return
-                self.q.put(('log','后台点击进入探险。'))
+                self.q.put(('log','点击进入探险。'))
             elif kind=='forward':
                 if not send_key(hwnd,'space',self.stop): return
-                self.q.put(('log','后台点击前进，继续每秒识别。'))
+                self.q.put(('log','点击前进，继续每秒识别。'))
             elif kind in ('treasure','buff','result'):
                 fresh_lines=lines
                 if kind=='treasure':
@@ -472,7 +480,7 @@ class Runner:
                 elif kind=='result': recorded=True
                 else: self.q.put(('log','已确认获得增益。'))
                 if not send_key(hwnd,'space',self.stop): return
-                self.q.put(('log','后台点击收下/继续。'))
+                self.q.put(('log','点击收下/继续。'))
             elif kind=='enemy':
                 chance=read_chance(lines)
                 if chance is None: raise RuntimeError('无法可靠读取胜率，请手动处理。')
@@ -481,7 +489,7 @@ class Runner:
                 self.q.put(('log',f'胜率 {chance}%，阈值 {threshold}%：'+('撤离' if retreat else '战斗')))
                 key='a' if retreat else 'd'
                 if not send_key(hwnd,key,self.stop): return
-                self.q.put(('log','已后台点击'+('撤离' if retreat else '战斗')+'，继续每秒识别。'))
+                self.q.put(('log','已点击'+('撤离' if retreat else '战斗')+'，继续每秒识别。'))
             else:
                 continue
             last_action=time.monotonic(); previous=None; last_detail=None; repeat=0

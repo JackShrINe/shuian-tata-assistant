@@ -40,9 +40,32 @@ class WeChatTests(unittest.TestCase):
             self.assertFalse(self.session.tap('forward',before_input=lambda:False))
             send.assert_not_called()
 
+    def test_renderer_rounding_maps_to_child_and_rejects_larger_changes(self):
+        self.session.observe=False
+        self.session.raw_size=(616,1215)
+        def set_pid(window,pid):
+            pid._obj.value=2
+        def set_origin(window,parent,point,count):
+            point._obj.x=-1
+        with patch.object(self.session,'guard'),patch.object(self.backend,'u') as api, \
+             patch.object(self.backend,'size',return_value=(617,1215)) as size, \
+             patch.object(self.backend,'post') as post:
+            api.FindWindowExW.side_effect=lambda parent,after,*_: 0 if after else 3
+            api.GetWindowThreadProcessId.side_effect=set_pid
+            self.assertTrue(self.session.gesture(355,1163))
+            post.assert_any_call(3,513,355,1163,1)
+            api.MapWindowPoints.side_effect=set_origin
+            self.assertTrue(self.session.gesture(355,1163))
+            post.assert_any_call(3,513,356,1163,1)
+            post.reset_mock()
+            size.return_value=(620,1215)
+            with self.assertRaisesRegex(RuntimeError,'渲染窗口'):
+                self.session.gesture(355,1163)
+            post.assert_not_called()
+
     def test_wechat_toolbar_and_saved_full_window(self):
         from PIL import Image
-        for w,h,top in [(356,622,44),(326,570,44),(534,933,66),(712,1244,44)]:
+        for w,h,top in [(356,622,44),(326,570,44),(534,933,66),(712,1244,44),(616,1149,66)]:
             image=Image.new('RGB',(w,h+top),'white')
             image.paste('orange',(0,top,w,h+top))
             profile={'region':[0,0,1,1]}

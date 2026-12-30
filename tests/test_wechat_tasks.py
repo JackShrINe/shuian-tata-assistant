@@ -31,6 +31,33 @@ class Tasks(unittest.TestCase):
         self.replay(*[('进入关卡',(.5,.5))]*3)
         self.session.gesture.assert_not_called()
 
+    def test_observe_reports_actual_stage_and_never_clicks(self):
+        report=Mock()
+        self.session.observe=True
+        self.stop.is_set.side_effect=[False]*10+[True,True]
+        team=('当前阵容出战',(.78,.94))
+        with patch.object(tasks,'mainline',side_effect=[team,team,('战斗中',None),team,team]), \
+             patch.object(tasks,'_battle_stage',side_effect=[(40,70),(40,71)]):
+            tasks.run(self.session,self.stop,self.emit,'main',1,on_stage=report)
+        self.assertEqual([item.args[0] for item in report.call_args_list],[(40,70),(40,71)])
+        self.session.gesture.assert_not_called()
+
+    def test_slow_detection_cannot_press_old_position(self):
+        with patch.object(tasks.time,'perf_counter',side_effect=[0,1,2.5]):
+            self.replay(*[('进入关卡',(.5,.5))]*2)
+        self.session.gesture.assert_not_called()
+
+    def test_no_success_report_if_cancelled_at_send(self):
+        self.session.gesture.return_value=False
+        self.replay(*[('进入关卡',(.5,.5))]*2)
+        self.assertNotIn('已操作',str(self.emit.call_args_list))
+
+    def test_bind_map_does_not_fill_preview_from_old_stage(self):
+        with patch.object(tasks,'mainline',return_value=('进入关卡',(.5,.5))), \
+             patch.object(tasks,'_battle_stage') as stage:
+            self.assertIsNone(tasks.formation_stage(self.session.raw_capture(),self.session.box()))
+        stage.assert_not_called()
+
     def test_unknown(self):
         im=np.zeros((570,326,3),np.uint8)
         self.assertIsNone(tasks.mainline(im)[1])

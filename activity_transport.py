@@ -1,6 +1,8 @@
 """Shared activity transport and optional Windows capture for fishing."""
 import ctypes
-from ctypes import wintypes
+import sys
+if sys.platform == 'win32':
+    from ctypes import wintypes
 from fractions import Fraction
 import math
 import secrets

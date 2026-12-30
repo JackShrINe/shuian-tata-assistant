@@ -1,0 +1,212 @@
+{
+  "retrieved": "2026-10-24",
+  "status": "11 currently documented types, not a guarantee against future additions. Chinese names are descriptive translations unless locally verified. Third-party reference art is not original artwork.",
+  "unique_dimensions": [
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "items": [
+    {
+      "id": "cola",
+      "name_zh": "可乐",
+      "name_en": "Zobo Cola",
+      "w": 1,
+      "h": 3,
+      "area": 3,
+      "image": "cola.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/1783948320-zobo-cola-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": true
+    },
+    {
+      "id": "zine",
+      "name_zh": "刊物（Zobo Zine）",
+      "name_en": "Zobo Zine",
+      "w": 2,
+      "h": 2,
+      "area": 4,
+      "image": "zine.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/zobo-zine-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "syringe",
+      "name_zh": "注射器",
+      "name_en": "Syringe",
+      "w": 1,
+      "h": 2,
+      "area": 2,
+      "image": "syringe.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/syringe-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "trumpet",
+      "name_zh": "喇叭",
+      "name_en": "Trumpet",
+      "w": 1,
+      "h": 3,
+      "area": 3,
+      "image": "trumpet.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/trumpet-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "console",
+      "name_zh": "旧游戏机",
+      "name_en": "Outdated Console",
+      "w": 1,
+      "h": 2,
+      "area": 2,
+      "image": "console.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/outdated-console-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": true
+    },
+    {
+      "id": "radio",
+      "name_zh": "收音机",
+      "name_en": "Radio",
+      "w": 2,
+      "h": 3,
+      "area": 6,
+      "image": "radio.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/radio-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "magazine",
+      "name_zh": "盗版杂志",
+      "name_en": "Pirated Magazine",
+      "w": 2,
+      "h": 2,
+      "area": 4,
+      "image": "magazine.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/pirated-magazine-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "tv",
+      "name_zh": "电视机",
+      "name_en": "TV",
+      "w": 2,
+      "h": 3,
+      "area": 6,
+      "image": "tv.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/tv-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "cyberlimb",
+      "name_zh": "机械义肢",
+      "name_en": "Cyberlimb",
+      "w": 1,
+      "h": 4,
+      "area": 4,
+      "image": "cyberlimb.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/cyberlimb-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "spaceship",
+      "name_zh": "飞船",
+      "name_en": "Spaceship",
+      "w": 3,
+      "h": 3,
+      "area": 9,
+      "image": "spaceship.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/spaceship-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    },
+    {
+      "id": "statue",
+      "name_zh": "雕像",
+      "name_en": "Statue",
+      "w": 2,
+      "h": 4,
+      "area": 8,
+      "image": "statue.webp",
+      "image_source": "https://images.mobi.gg/uploads/2026/07/statue-clash-of-critters-treasure-hunt.webp",
+      "dimension_sources": [
+        "https://clashofcritters.wiki.gg/wiki/Treasure_Hunt",
+        "https://mobi.gg/en/tips/clash-of-critters-treasure-hunt/",
+        "https://github.com/ADJ-acent/ClashOfCritterTreasureHuntSolver/blob/main/app.js"
+      ],
+      "wechat_verified": false
+    }
+  ]
+}

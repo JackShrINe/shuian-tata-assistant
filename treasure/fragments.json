@@ -1,0 +1,3006 @@
+[
+  {
+    "file": "fragment-console-fragment-0.png",
+    "w": 1,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "evidence": "observed gamepad end; screen to left; collected in game",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-console-fragment-1.png",
+    "w": 1,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "evidence": "observed gamepad end; screen to left; collected in game",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-console-fragment-2.png",
+    "w": 1,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "evidence": "observed gamepad end; screen to left; collected in game",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-console-fragment-3.png",
+    "w": 1,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "evidence": "observed gamepad end; screen to left; collected in game",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-console-screen-fragment-0.png",
+    "w": 1,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "evidence": "observed screen end pointing left; gamepad to right",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-console-screen-fragment-1.png",
+    "w": 1,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "evidence": "observed screen end pointing left; gamepad to right",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-console-screen-fragment-2.png",
+    "w": 1,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "evidence": "observed screen end pointing left; gamepad to right",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-console-screen-fragment-3.png",
+    "w": 1,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "evidence": "observed screen end pointing left; gamepad to right",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-bell-0.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "trumpet bell end facing right, body extends two cells left; user screenshot and reference icon",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-trumpet-bell-1.png",
+    "w": 1,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "trumpet bell end facing right, body extends two cells left; user screenshot and reference icon",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-bell-2.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "trumpet bell end facing right, body extends two cells left; user screenshot and reference icon",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-bell-3.png",
+    "w": 1,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "trumpet bell end facing right, body extends two cells left; user screenshot and reference icon",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cola-middle-0.png",
+    "w": 1,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "evidence": "upright cola middle label observed; reference full bottle aligns neck above and lower bottle below",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-cola-middle-1.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "evidence": "upright cola middle label observed; reference full bottle aligns neck above and lower bottle below",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cola-middle-2.png",
+    "w": 1,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "evidence": "upright cola middle label observed; reference full bottle aligns neck above and lower bottle below",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cola-middle-3.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "evidence": "upright cola middle label observed; reference full bottle aligns neck above and lower bottle below",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-lower-left-0.png",
+    "w": 2,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "evidence": "zine lower-left cover corner; upper and right cells complete a 2x2 book; user screenshot and full reference icon",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-zine-lower-left-1.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "evidence": "zine lower-left cover corner; upper and right cells complete a 2x2 book; user screenshot and full reference icon",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-lower-left-2.png",
+    "w": 2,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "evidence": "zine lower-left cover corner; upper and right cells complete a 2x2 book; user screenshot and full reference icon",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-lower-left-3.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "evidence": "zine lower-left cover corner; upper and right cells complete a 2x2 book; user screenshot and full reference icon",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-mouthpiece-0.png",
+    "w": 1,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "observed trumpet mouthpiece section; orientation checked against full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-trumpet-mouthpiece-1.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "observed trumpet mouthpiece section; orientation checked against full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-mouthpiece-2.png",
+    "w": 1,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "observed trumpet mouthpiece section; orientation checked against full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-mouthpiece-3.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "observed trumpet mouthpiece section; orientation checked against full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-middle-0.png",
+    "w": 1,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "evidence": "observed trumpet middle section; orientation checked against full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-trumpet-middle-1.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "evidence": "observed trumpet middle section; orientation checked against full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-middle-2.png",
+    "w": 1,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "evidence": "observed trumpet middle section; orientation checked against full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-trumpet-middle-3.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "evidence": "observed trumpet middle section; orientation checked against full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cyberlimb-top-0.png",
+    "w": 1,
+    "h": 4,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-top fragment, checked against full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-cyberlimb-top-1.png",
+    "w": 1,
+    "h": 4,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -3
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-top fragment, checked against full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cyberlimb-top-2.png",
+    "w": 1,
+    "h": 4,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -3,
+        0
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-top fragment, checked against full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cyberlimb-top-3.png",
+    "w": 1,
+    "h": 4,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-top fragment, checked against full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cyberlimb-upper-middle-0.png",
+    "w": 1,
+    "h": 4,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-upper-middle fragment, checked against full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-cyberlimb-upper-middle-1.png",
+    "w": 1,
+    "h": 4,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        -2
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-upper-middle fragment, checked against full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cyberlimb-upper-middle-2.png",
+    "w": 1,
+    "h": 4,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -2,
+        0
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-upper-middle fragment, checked against full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cyberlimb-upper-middle-3.png",
+    "w": 1,
+    "h": 4,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "evidence": "user supplied cyberlimb-upper-middle fragment, checked against full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-tl-0.png",
+    "w": 2,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tl fragment, checked against full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-zine-multitile-tl-1.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tl fragment, checked against full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-tl-2.png",
+    "w": 2,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tl fragment, checked against full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-tl-3.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        1
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tl fragment, checked against full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-tr-0.png",
+    "w": 2,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tr fragment, checked against full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-zine-multitile-tr-1.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tr fragment, checked against full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-tr-2.png",
+    "w": 2,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tr fragment, checked against full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-tr-3.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-tr fragment, checked against full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-br-0.png",
+    "w": 2,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-br fragment, checked against full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-zine-multitile-br-1.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-br fragment, checked against full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-br-2.png",
+    "w": 2,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-br fragment, checked against full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-zine-multitile-br-3.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "user supplied zine-multitile-br fragment, checked against full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-grille-0.png",
+    "w": 2,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "evidence": "radio front grille is bottom-middle cell of a horizontal 3x2 footprint; user screenshot and full reference art",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-radio-grille-1.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "evidence": "radio front grille is bottom-middle cell of a horizontal 3x2 footprint; user screenshot and full reference art",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-grille-2.png",
+    "w": 2,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "evidence": "radio front grille is bottom-middle cell of a horizontal 3x2 footprint; user screenshot and full reference art",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-grille-3.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "evidence": "radio front grille is bottom-middle cell of a horizontal 3x2 footprint; user screenshot and full reference art",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-magazine-lower-right-0.png",
+    "w": 2,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "Observed magazine lower-right quadrant, confirmed against full magazine artwork",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-magazine-lower-right-1.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "Observed magazine lower-right quadrant, confirmed against full magazine artwork",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-magazine-lower-right-2.png",
+    "w": 2,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "Observed magazine lower-right quadrant, confirmed against full magazine artwork",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-magazine-lower-right-3.png",
+    "w": 2,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "evidence": "Observed magazine lower-right quadrant, confirmed against full magazine artwork",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-large-0.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-radio-controls-large-1.png",
+    "w": 2,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-large-2.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-large-3.png",
+    "w": 2,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-small-0.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-radio-controls-small-1.png",
+    "w": 2,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-small-2.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-small-3.png",
+    "w": 2,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-scaled-0.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 0,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-scaled-1.png",
+    "w": 2,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-scaled-2.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-controls-scaled-3.png",
+    "w": 2,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Radio top-center control buttons; native orientation rotated counterclockwise; reference artwork and user screenshot",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-16-0.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-radio-body-16-1.png",
+    "w": 2,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        -1,
+        2
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-16-2.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -2,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-16-3.png",
+    "w": 2,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-17-0.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-radio-body-17-1.png",
+    "w": 2,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-17-2.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        -2,
+        0
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-17-3.png",
+    "w": 2,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-23-0.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-radio-body-23-1.png",
+    "w": 2,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-23-2.png",
+    "w": 2,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-radio-body-23-3.png",
+    "w": 2,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "Observed radio body quadrant; consistent with controls and complete 2x3 footprint",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-18-0.png",
+    "w": 2,
+    "h": 4,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-statue-body-18-1.png",
+    "w": 2,
+    "h": 4,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        1
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-18-2.png",
+    "w": 2,
+    "h": 4,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-18-3.png",
+    "w": 2,
+    "h": 4,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-19-0.png",
+    "w": 2,
+    "h": 4,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        -3
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        -3
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-statue-body-19-1.png",
+    "w": 2,
+    "h": 4,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-19-2.png",
+    "w": 2,
+    "h": 4,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-19-3.png",
+    "w": 2,
+    "h": 4,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        -3,
+        0
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -3,
+        -1
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-26-0.png",
+    "w": 2,
+    "h": 4,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        -1,
+        -3
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-statue-body-26-1.png",
+    "w": 2,
+    "h": 4,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        3,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-26-2.png",
+    "w": 2,
+    "h": 4,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-statue-body-26-3.png",
+    "w": 2,
+    "h": 4,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        -3,
+        1
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -3,
+        0
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-syringe-tip-32-0.png",
+    "w": 1,
+    "h": 2,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-syringe-tip-32-1.png",
+    "w": 1,
+    "h": 2,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-syringe-tip-32-2.png",
+    "w": 1,
+    "h": 2,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-syringe-tip-32-3.png",
+    "w": 1,
+    "h": 2,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "can_be_blue": true,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cola-cap-9-0.png",
+    "w": 1,
+    "h": 3,
+    "dr": 1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 0,
+    "observed_orientation": true
+  },
+  {
+    "file": "fragment-cola-cap-9-1.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": 1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 1,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cola-cap-9-2.png",
+    "w": 1,
+    "h": 3,
+    "dr": -1,
+    "dc": 0,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -2,
+        0
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 2,
+    "observed_orientation": false
+  },
+  {
+    "file": "fragment-cola-cap-9-3.png",
+    "w": 1,
+    "h": 3,
+    "dr": 0,
+    "dc": -1,
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        -2
+      ]
+    ],
+    "can_be_blue": false,
+    "evidence": "User screenshot fragment matched against full reference art; footprint from observed orientation",
+    "rotation_quarters": 3,
+    "observed_orientation": false
+  }
+]

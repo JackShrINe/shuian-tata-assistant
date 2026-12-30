@@ -1,13 +1,18 @@
-"""Local Windows audio only; plays selected files without shell commands."""
+"""Local macOS and Windows audio alerts, without shell commands."""
 import ctypes
 from pathlib import Path
+import subprocess
+import sys
 import threading
 
-FORMATS={'.wav','.mp3','.wma','.m4a','.aac','.mid','.midi'}
+MAC=sys.platform=='darwin'
+FORMATS={'.wav','.mp3','.m4a','.aac'} | ({'.aif','.aiff','.caf'} if MAC else {'.wma','.mid','.midi'})
+DEFAULT_LABEL='系统提示音' if MAC else '默认短哔声'
 
 class AudioPlayer:
     def __init__(self):
         self.lock=threading.RLock();self.alias='tata_shaman_alert';self.opened=None
+        self.process=None
 
     @staticmethod
     def validate(path):
@@ -26,19 +31,29 @@ class AudioPlayer:
 
     def close(self):
         with self.lock:
+            if self.process is not None:
+                if self.process.poll() is None:
+                    self.process.terminate()
+                self.process=None
             if self.opened:
                 try:self.command('close '+self.alias)
                 finally:self.opened=None
 
     def stop(self):
-        import winsound
         with self.lock:
-            winsound.PlaySound(None,0)
+            if not MAC:
+                import winsound
+                winsound.PlaySound(None,0)
             self.close()
 
     def play(self,path=''):
-        import winsound
         with self.lock:
+            if MAC:
+                target=self.validate(path) if path else '/System/Library/Sounds/Ping.aiff'
+                self.close()
+                self.process=subprocess.Popen(['/usr/bin/afplay',target])
+                return
+            import winsound
             if not path:
                 self.close();winsound.Beep(1800,80);return
             path=self.validate(path)

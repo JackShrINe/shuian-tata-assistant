@@ -7,7 +7,8 @@ import cv2
 import wechat_hunt as wx
 
 def scene(**kw):
-    args=dict(arena=True,exit=True,lock=True,rage=True,bosses=(0,),score=np.zeros((16,80),bool))
+    args=dict(arena=True,exit=True,lock=True,rage=True,bosses=(0,),score=np.zeros((16,80),bool),
+              lock_point=(320,522),rage_point=(320,455),exit_point=(178,599))
     args.update(kw)
     return wx.Scene(**args)
 
@@ -48,10 +49,25 @@ class HuntWeChat(unittest.TestCase):
 
     def test_no_stock(self):
         with self.assertRaisesRegex(RuntimeError,'狂暴库存'):
+            self.drive(False,stocks=[5,0])
+        with self.assertRaisesRegex(RuntimeError,'锁定库存'):
             self.drive(False,stocks=[0])
 
-    def test_no_lock_count_and_unreadable_rage(self):
-        self.assertEqual(self.drive(False,stocks=[None]),[call(320,566),call(320,499),call(178,643)])
+    def test_auto_next_waits_for_replenishment_without_pressing_empty_skill(self):
+        session=Mock(observe=False)
+        session.box.return_value=(0,44,356,666)
+        stop=Mock()
+        stop.wait.side_effect=[False]*7+[True]
+        with patch.object(wx,'frame',return_value=np.zeros((622,356,3),np.uint8)), \
+             patch.object(wx,'inspect',return_value=scene()), \
+             patch.object(wx,'read_coins_mode',return_value=True), \
+             patch.object(wx,'quantity',side_effect=[0,None,5,9]):
+            wx.run(session,stop,Mock(),False,True,15,True,False)
+        self.assertEqual(stop.wait.call_args_list.count(call(2)),2)
+        session.gesture.assert_called_once_with(320,566)
+
+    def test_unreadable_stock(self):
+        self.assertEqual(self.drive(False,stocks=[None,None]),[call(320,566),call(320,499),call(178,643)])
 
     def test_multiplier(self):
         with self.assertRaisesRegex(RuntimeError,'200 倍场'):
@@ -63,7 +79,7 @@ class HuntWeChat(unittest.TestCase):
         stop=Mock()
         frames=[scene(),scene(),scene(),scene(active=True),scene(active=True),scene(kill=True),wx.Scene(start=(178,570))]
         stop.wait.side_effect=[False]*len(frames)+[True]
-        with patch.object(wx,'OfflineOcr'),patch.object(wx,'frame'),patch.object(wx,'inspect',side_effect=frames),patch.object(wx,'quantity',side_effect=stocks or [22]),patch.object(wx,'read_coins_mode',return_value=correct):
+        with patch.object(wx,'OfflineOcr'),patch.object(wx,'frame',return_value=np.zeros((622,356,3),np.uint8)),patch.object(wx,'inspect',side_effect=frames),patch.object(wx,'quantity',side_effect=stocks or [5,9]),patch.object(wx,'read_coins_mode',return_value=correct):
             try:wx.run(session,stop,Mock(),observe,True,8,False,False,True)
             except Exception:
                 session.gesture.assert_not_called()
@@ -72,6 +88,38 @@ class HuntWeChat(unittest.TestCase):
 
     def test_full_cycle(self):
         self.assertEqual(self.drive(False),[call(320,566),call(320,499),call(178,643)])
+
+    def test_room_returns_to_lobby_with_blank_frame_then_reenters(self):
+        session=Mock(observe=False)
+        session.box.return_value=(0,66,616,1215)
+        stop=Mock()
+        im=np.zeros((664,356,3),np.uint8)
+        lobby=wx.Scene(start=(205,634))
+        frames=[scene(),scene(),scene(),scene(active=True),lobby,lobby,lobby,scene()]
+        captures=[im]*5+[wx.BlankFrame('transition')]+[im]*3
+        stop.wait.side_effect=[False]*len(captures)+[True]
+        with patch.object(wx,'frame',side_effect=captures),patch.object(wx,'inspect',side_effect=frames), \
+             patch.object(wx,'read_coins_mode',return_value=True),patch.object(wx,'quantity',return_value=5), \
+             patch.object(wx.time,'monotonic',side_effect=range(len(captures))), \
+             patch.object(wx,'lobby_200',return_value=True):
+            wx.run(session,stop,Mock(),False,True,15,True,False)
+        self.assertEqual(session.gesture.call_count,3)
+        session.gesture.assert_called_with(355,1163)
+
+    def test_entry_rechecks_multiplier_and_retries_only_in_stable_lobby(self):
+        session=Mock(observe=False)
+        session.box.return_value=(0,66,616,1215)
+        stop=Mock()
+        times=[0,.2,.7,1,2,3.4,3.6,4.5,6.1,6.3,9.2]
+        stop.wait.side_effect=[False]*len(times)+[True]
+        with patch.object(wx,'frame',return_value=np.zeros((664,356,3),np.uint8)), \
+             patch.object(wx,'inspect',return_value=wx.Scene(start=(205,634))), \
+             patch.object(wx.time,'monotonic',side_effect=times), \
+             patch.object(wx,'lobby_200',return_value=True) as check:
+            with self.assertRaisesRegex(RuntimeError,'三次'):
+                wx.run(session,stop,Mock(),False,True,15,True,False)
+        self.assertEqual(check.call_count,3)
+        self.assertEqual(session.gesture.call_count,3)
 
     def test_observe(self):
         self.assertEqual(self.drive(True),[])
@@ -102,6 +150,34 @@ class HuntWeChat(unittest.TestCase):
         self.assertIsNone(wx.inspect(im,Mock()).start)
         im[360:378,213:269]=wx.template('wx200')
         self.assertEqual(wx.inspect(im,Mock()).start,(204,592))
+
+    def test_tall_wechat_client_keeps_toolbar_out_and_maps_bottom_buttons(self):
+        session=Mock()
+        session.box.return_value=(0,66,616,1215)
+        session.raw_capture.return_value=Image.new('RGB',(616,1215))
+        im=wx.frame(session)
+        self.assertEqual(im.shape,(664,356,3))
+        def place(name,x,y):
+            t=wx.template(name)
+            h,w=t.shape[:2]
+            im[y-h//2:y-h//2+h,x-w//2:x-w//2+w]=t
+        place('wx200',243,407)
+        place('wxstart',205,634)
+        start=wx.inspect(im,Mock()).start
+        self.assertEqual(start,(205,634))
+        self.assertTrue(wx.lobby_200(wx.OfflineOcr(),im))
+        wx.tap(session,start,len(im))
+        session.gesture.assert_called_once_with(355,1163)
+        im.fill(0)
+        place('badge',210,17)
+        place('lock',316,562)
+        place('rage',316,493)
+        place('exit',178,640)
+        o=wx.inspect(im,Mock())
+        self.assertTrue(o.arena and o.lock and o.rage and o.exit)
+        self.assertEqual((o.lock_point,o.rage_point,o.exit_point),((316,562),(316,493),(178,640)))
+        wx.tap(session,o.lock_point,len(im))
+        session.gesture.assert_called_with(547,1038)
 
     def test_marker_requires_border(self):
         im=np.zeros((622,356,3),np.uint8)

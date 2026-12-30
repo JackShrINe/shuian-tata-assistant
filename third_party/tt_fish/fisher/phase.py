@@ -34,7 +34,7 @@ class PhaseClock:
         return 1 if phase % (2*self.length) < self.length else -1
 
     def observe(self, now, position):
-        """把观测投到最接近预测的往返支路；不以两帧位移符号判断方向。"""
+        """比较沿两个方向行进并折返后的观测误差，校正首次出现时的方向。"""
         position = min(self.right, max(self.left, position))
         u = position-self.left
         if self.anchor_time is None:
@@ -42,10 +42,19 @@ class PhaseClock:
         else:
             expected = self.phase_at(now)
             period = 2*self.length
-            cycle = math.floor(expected/period)
-            candidates = [base+k*period for k in range(cycle-1, cycle+2)
-                          for base in (u, period-u)]
-            phase = min(candidates, key=lambda p: abs(p-expected))
+            def nearest(prediction):
+                options = (base + round((prediction-base)/period)*period for base in (u, -u))
+                return min(options, key=lambda candidate: abs(candidate-prediction))
+
+            phase = nearest(expected)
+            # 若首次见到的是向左的鱼漂，仅按上一帧假定的方向外推会一直猜反，
+            # 直到第一次撞边。比较两个含折返的预测；小于约两像素的抖动不换向。
+            elapsed = now-self.anchor_time
+            if 0 < elapsed <= self.length/self.rate:
+                reverse = -self.anchor_phase + self.rate*elapsed
+                alternative = nearest(reverse)
+                if abs(alternative-reverse) + .012 < abs(phase-expected):
+                    phase = alternative + math.ceil((self.anchor_phase-alternative)/period)*period
         self.anchor_time, self.anchor_phase = now, phase
         return phase
 
@@ -87,6 +96,14 @@ class PhaseModel:
         self.round_id = 1
         self.previous_sample = None
         self.segment = 0
+
+    def discard_prediction(self):
+        """A missing capture invalidates motion, never an already sent press."""
+        self.clock.anchor_time = None
+        self.previous_sample = self.rearm_phase = None
+        if not self.locked:
+            self.target = None
+            self.target_clear = False
 
     def _fraction(self, x):
         return (x-self.track[0])/(self.track[1]-self.track[0])
@@ -169,7 +186,7 @@ class PhaseModel:
             return {"reason": "本次经过已按键，等待下一轮或下一次经过"}
         if now-self.last_press < self.cfg["min_action_interval_s"]:
             return {"reason": "按键间隔保护"}
-        if observed and self.target[0] <= obs.marker <= self.target[1]:
+        if not self.cfg.get('entry_settle_ms') and observed and self.target[0] <= obs.marker <= self.target[1]:
             return self._decision(now, now, self.clock.direction_at(frame_time), 0, "inside")
         return self.plan(now)
 
@@ -184,7 +201,16 @@ class PhaseModel:
         effective_now = now+self.latency.seconds
         current = self.clock.position_at(effective_now)
         if left <= current <= right:
-            return self._decision(now, now, self.clock.direction_at(effective_now), 0, "inside")
+            direction = self.clock.direction_at(effective_now)
+            # On WeChat, a press at the very first yellow pixel is sensitive
+            # to latency jitter. Never wait past the first third of the zone.
+            inset = min((right-left)/3, self.clock.rate*self.cfg.get('entry_settle_ms', 0)/1000)
+            travel = current-left if direction > 0 else right-current
+            if travel < inset:
+                due = now+(inset-travel)/self.clock.rate
+                return self._decision(due, now, direction, 0, "scheduled",
+                                      due+(right-left-inset)/self.clock.rate)
+            return self._decision(now, now, direction, 0, "inside")
         arrival, direction, turns = self.clock.next_visit(center, effective_now)
         send_at = max(now, arrival-self.latency.seconds)
         remaining = (right-center if direction > 0 else center-left)/self.clock.rate

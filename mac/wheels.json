@@ -1,0 +1,24 @@
+{
+  "arm64": {
+    "mss-10.2.0-py3-none-any.whl": "e79f428899280e7e64e38365b5bfed683851ebea807eeaeadaf06eb8e0d67197",
+    "numpy-2.5.5-cp312-cp312-macosx_14_0_arm64.whl": "a3856a97e48ed8371c680fb04120b99fbcc29f2076ebe6dc3deb34f77947c5ca",
+    "opencv_python_headless-5.0.0.93-cp37-abi3-macosx_13_0_arm64.whl": "030ca5e0837a2963ab36ef896baa9767eb8d2b83353fb28af5a521e40dd8756f",
+    "pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl": "fc481f742ccda20e9ed760b8f978dff50f2a4e9bc253ac167fb0a05b0783ef52",
+    "pyobjc_core-13.1-cp312-cp312-macosx_10_13_universal2.whl": "0882594c79adee620a30dcb9ef370dcc2d40c43d5039aa44432b2d36b5af00ff",
+    "pyobjc_framework_cocoa-13.1-cp312-cp312-macosx_10_13_universal2.whl": "97c0be3d7142597a7d895fe5e79721e9d2500a472136c017f0cbf27b18d3dda1",
+    "pyobjc_framework_coremedia-13.1-cp312-cp312-macosx_10_13_universal2.whl": "a1030ef92817a6ee8ded1e36db23ad342f0115beb736c6af88c44cf3400117d6",
+    "pyobjc_framework_quartz-13.1-cp312-cp312-macosx_10_13_universal2.whl": "c7806ed9f79778b2668c79ce8dc1bc540bfc1de0f77a143eea289dcc078ffb77",
+    "pyobjc_framework_screencapturekit-13.1-cp312-cp312-macosx_10_13_universal2.whl": "f8ac6398261198f793998dfe059740a33d444d4410a2ad1b4734af578f42857e"
+  },
+  "x86_64": {
+    "mss-10.2.0-py3-none-any.whl": "e79f428899280e7e64e38365b5bfed683851ebea807eeaeadaf06eb8e0d67197",
+    "numpy-2.5.5-cp312-cp312-macosx_14_0_x86_64.whl": "f5e8603f0892d1b848e12124863b5b29af72383ee9b25ddc6fe4967d4c1ee6ef",
+    "opencv_python_headless-5.0.0.93-cp37-abi3-macosx_14_0_x86_64.whl": "1e55af3abfb462eeeabe5c775f12bdb36216d8a93a3583d69e6bd6e1d6ba7d00",
+    "pillow-13.0.0-cp312-cp312-macosx_10_13_x86_64.whl": "67c8d44ad89fa7eb88de5d6ef6199b1e03dd24974f85a67639fc8badb801fe79",
+    "pyobjc_core-13.1-cp312-cp312-macosx_10_13_universal2.whl": "0882594c79adee620a30dcb9ef370dcc2d40c43d5039aa44432b2d36b5af00ff",
+    "pyobjc_framework_cocoa-13.1-cp312-cp312-macosx_10_13_universal2.whl": "97c0be3d7142597a7d895fe5e79721e9d2500a472136c017f0cbf27b18d3dda1",
+    "pyobjc_framework_coremedia-13.1-cp312-cp312-macosx_10_13_universal2.whl": "a1030ef92817a6ee8ded1e36db23ad342f0115beb736c6af88c44cf3400117d6",
+    "pyobjc_framework_quartz-13.1-cp312-cp312-macosx_10_13_universal2.whl": "c7806ed9f79778b2668c79ce8dc1bc540bfc1de0f77a143eea289dcc078ffb77",
+    "pyobjc_framework_screencapturekit-13.1-cp312-cp312-macosx_10_13_universal2.whl": "f8ac6398261198f793998dfe059740a33d444d4410a2ad1b4734af578f42857e"
+  }
+}

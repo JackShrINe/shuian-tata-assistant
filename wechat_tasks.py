@@ -152,14 +152,14 @@ class Gold:
             self.page=self.next_page
             self.scrolls+=1
 
-def run(session,stop,emit,mode,minutes,change=False,rack=None):
+def run(session,stop,emit,mode,minutes,change=False,rack=None,*,on_stage=None):
     end=time.monotonic()+minutes*60
     auto=None
     if change and mode=='main' and not session.observe:
         from wechat_lineups import Auto
         auto=Auto(session,stop,emit,end,rack)
     try:
-        _loop(session,stop,emit,mode,end,auto)
+        _loop(session,stop,emit,mode,end,auto,on_stage)
     except Exception as error:
         if auto and auto.cleared:
             raise RuntimeError(f'换阵尚未完成，请检查并恢复站位。{error}') from error
@@ -179,7 +179,13 @@ def _battle_stage(frame):
     finally:
         ocr.close()
 
-def _loop(session,stop,emit,mode,end,auto):
+def formation_stage(image,box):
+    """Read a deployment badge when binding. Other pages have no stage preview."""
+    frame=cv2.cvtColor(np.asarray(image.crop(box)),cv2.COLOR_RGB2BGR)
+    if mainline(frame)[0] in ('当前阵容出战','未确认满员，已停止'):
+        return _battle_stage(frame)
+
+def _loop(session,stop,emit,mode,end,auto,on_stage=None):
     gold=Gold() if mode=='gold' else None
     read=gold.read if gold else lambda frame:mainline(frame,retry=bool(auto))
     needs_change=False
@@ -188,8 +194,11 @@ def _loop(session,stop,emit,mode,end,auto):
     unknown=None
     sent_at=0
     sent_stage=None
+    reported_stage=None
+    next_read=0
     retried=False
     while not stop.is_set() and time.monotonic()<end:
+        started=time.perf_counter()
         raw=session.raw_capture()
         l,t,r,b=session.box()
         frame=cv2.cvtColor(np.asarray(raw.crop((l,t,r,b))),cv2.COLOR_RGB2BGR)
@@ -197,6 +206,16 @@ def _loop(session,stop,emit,mode,end,auto):
         now=time.monotonic()
         if now>=end or stop.is_set():break
         key=(label,tuple(round(v*100) for v in point) if point else None)
+        if on_stage is not None and mode=='main':
+            if label in ('当前阵容出战','未确认满员，已停止'):
+                if now>=next_read:
+                    stage=_battle_stage(frame)
+                    next_read=now+(3 if stage else 1)
+                    if stage and stage!=reported_stage:
+                        reported_stage=stage
+                        on_stage(stage)
+            else:
+                next_read=0
         # A title moving by one pixel can straddle a rounded coordinate boundary.
         if label in ('查看总攻','领取通关奖励','当前阵容出战') and previous and previous[0]==label:
             if all(abs(x-y)<=1 for x,y in zip(key[1],previous[1])):key=previous
@@ -233,8 +252,6 @@ def _loop(session,stop,emit,mode,end,auto):
                 elif repeated_reward or (key==last_sent and label!='下翻列表' and not retry):
                     if now-sent_at>8:raise RuntimeError('点击后未确认页面变化，避免重复操作')
                 else:
-                    if auto and label in ('战败后重试','重新进入上阵页'):
-                        needs_change=True
                     if auto and label=='当前阵容出战' and not retry:
                         if auto.prepare() is True:
                             # The old battle-button position predates the scroll.
@@ -248,17 +265,30 @@ def _loop(session,stop,emit,mode,end,auto):
                         if planned:
                             auto.read()
                             if auto.stage!=planned:raise RuntimeError('换阵后关卡改变')
-                            planned=None
                     if label=='当前阵容出战':
-                        if retry:
-                            emit('仍在同一关上阵页，补点一次出战')
-                        else:
-                            sent_stage=_battle_stage(frame)
-                        retried=bool(retry)
+                        if not retry:
+                            read_stage=_battle_stage(frame)
+                            if planned and read_stage and read_stage!=planned:
+                                raise RuntimeError('换阵后关卡改变')
                     x,y=point
                     if not (0<x<1 and 0<y<1):raise RuntimeError('坐标越界')
                     target=t+round((b-t)*.5) if label=='下翻列表' else None
-                    session.gesture(l+round(x*(r-l)),t+round(y*(b-t)),target)
+                    if time.perf_counter()-started>1 or time.monotonic()>=end:
+                        previous=None
+                        continue
+                    if session.gesture(l+round(x*(r-l)),t+round(y*(b-t)),target) is False:
+                        previous=None
+                        continue
+                    if auto and label in ('战败后重试','重新进入上阵页'):
+                        needs_change=True
+                    if label=='当前阵容出战':
+                        planned=None
+                        if retry:
+                            emit('仍在同一关上阵页，已补点一次出战')
+                        else:
+                            sent_stage=read_stage
+                        retried=bool(retry)
+                    if mode=='main':emit(f'已操作「{label}」，等待确认')
                     if gold:
                         gold.sent(label)
                         emit(f'已操作「{label}」，等待确认')
