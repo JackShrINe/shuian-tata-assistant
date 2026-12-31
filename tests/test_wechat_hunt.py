@@ -198,14 +198,16 @@ class HuntWeChat(unittest.TestCase):
             path=Path(__file__).with_name('hunt_'+name+'_330.png')
             return cv2.imdecode(np.frombuffer(path.read_bytes(),np.uint8),1)
         self.assertIsNotNone(wx.inspect(fixture('bug'),Mock()).start)
+        ocr=wx.OfflineOcr()
+        self.addCleanup(ocr.close)
         for width in (330,356,392,420,500):
             with self.subTest(width=width):
                 im=cv2.resize(fixture('stock'),(width,round(width*622/356)),interpolation=cv2.INTER_AREA)
                 im=cv2.resize(im,(356,622),interpolation=cv2.INTER_CUBIC)
                 o=wx.inspect(im,Mock())
                 self.assertTrue(o.arena and o.lock and o.rage)
-                self.assertEqual(wx.quantity(Mock(),im,533),18)
-                self.assertEqual(wx.quantity(Mock(),im,465),22)
+                self.assertEqual(wx.quantity(ocr,im,533),18)
+                self.assertEqual(wx.quantity(ocr,im,465),22)
 
     def test_ambiguous_inventory(self):
         ocr=Mock()

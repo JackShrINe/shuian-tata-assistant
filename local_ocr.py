@@ -1,6 +1,7 @@
 """Offline PP-OCRv4 inference using OpenCV. All model files ship with the app."""
 from pathlib import Path
 from threading import local
+import sys
 import cv2
 import numpy as np
 
@@ -16,6 +17,12 @@ def _predict(kind,blob):
             net=cv2.dnn.readNetFromONNX(np.frombuffer(model.read_bytes(),np.uint8))
         except (OSError,cv2.error) as exc:
             raise RuntimeError('内置文字识别模型加载失败，请重新下载完整版本') from exc
+        # Windows OpenCV 5.1 can terminate the process when a narrow first
+        # input (e.g. the 80px inventory count) is followed by a wider label.
+        # Initialize each affected thread once, preserving real input sizes.
+        if sys.platform=='win32' and kind=='rec' and blob.shape[-1]<128:
+            net.setInput(np.zeros((*blob.shape[:-1],128),dtype=blob.dtype))
+            net.forward()
         setattr(_STATE,kind,net)
     net.setInput(blob)
     return net.forward()

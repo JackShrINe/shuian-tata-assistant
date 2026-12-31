@@ -230,6 +230,7 @@ class Auto:
         self.portraits=Portraits(ROOT)
         self.sprites=family_by_sprite()
         self.tried={}
+        self.verified_layout=None
         self.stage=None
         self.cleared=False
         self.icons={k:_icon(k) for k in ('all','formation')}
@@ -419,7 +420,61 @@ def add_slot_samples(samples,board,frames):
         if len(group)<12:
             group.append(slot_images(frames[::3],i).copy())
 
-def recognize_slots(frames,library,check):
+@lru_cache(maxsize=1024)
+def _sprite_faces(sprite,full):
+    """Reference artwork is local, including forms absent from saved boards."""
+    path=ROOT/'sprites'/(sprite+'.png')
+    if not path.is_file():return ()
+    icon=cv2.imdecode(np.frombuffer(path.read_bytes(),np.uint8),cv2.IMREAD_UNCHANGED)
+    if icon is None or icon.ndim!=3 or icon.shape[2]!=4:return ()
+    faces=[]
+    sizes=range(32,55,2) if full else range(34,55,4)
+    for size in sizes:
+        scaled=cv2.resize(icon,(size,size),interpolation=cv2.INTER_AREA)
+        start=size//2-13
+        crop=scaled[start:start+26,start:start+26]
+        face=crop[:,:,:3].copy()
+        face[crop[:,:,3]<100]=128
+        faces.append(face if full else cv2.resize(face,(13,13),interpolation=cv2.INTER_AREA))
+    return tuple(faces)
+
+def _rank_sprites(tiles,check,shortlist=None):
+    # Stack frames to run one match per template. Only take windows entirely
+    # inside a frame, near the slot centre, never across two frames or slots.
+    n=len(tiles)
+    full=shortlist is not None
+    strip=tiles.reshape(-1,42,3)
+    if not full:strip=cv2.resize(strip,(21,21*n),interpolation=cv2.INTER_AREA)
+    step=42 if full else 21
+    rows=np.arange(n)[:,None]*step+np.arange(17 if full else 9)
+    cols=slice(2,15) if full else slice(1,8)
+    votes={}
+    for sprite,family in family_by_sprite().items():
+        if full and family not in shortlist:continue
+        check()
+        for face in _sprite_faces(sprite,full):
+            scores=cv2.matchTemplate(strip,face,cv2.TM_CCOEFF_NORMED)
+            per_frame=scores[rows,cols].max(axis=(1,2))
+            votes[family]=np.maximum(votes.get(family,0.),per_frame)
+    return sorted(((float(np.median(v)),k,v) for k,v in votes.items()),
+                  key=lambda row:row[0],reverse=True)
+
+def recognize_sprite(frames,i,check):
+    x,y=slot356(i)
+    padded=np.pad(frames[::3],((0,0),(4,4),(4,4),(0,0)),mode='edge')
+    tiles=padded[:,y-155-17:y-155+25,x-84-17:x-84+25]
+    if len(tiles)<5:return None
+    coarse=_rank_sprites(tiles,check)
+    if len(coarse)<2 or coarse[0][0]<.46 or coarse[0][0]-coarse[1][0]<.08:return None
+    fine=_rank_sprites(tiles,check,{r[1] for r in coarse[:5]})
+    if len(fine)<2:return None
+    score,family,values=fine[0]
+    if family!=coarse[0][1] or score<.42 or score-fine[1][0]<.10:return None
+    rivals=np.maximum.reduce([r[2] for r in fine[1:]])
+    if np.count_nonzero((values>=.39)&(values-rivals>=.06))<np.ceil(.625*len(tiles)):return None
+    return family
+
+def recognize_slots(frames,library,check,emit=None):
     # Try a fixed offset first. Only a failed centre match pays for
     # alignment. Gesture coordinates never change.
     def features(batch):
@@ -512,6 +567,15 @@ def recognize_slots(frames,library,check):
             if best[0]>=.50 and best[0]-runner[0]>=.14:
                 result[i]=best[1]
 
+    # Use the artwork only to resolve genuinely unknown appearances. Strong
+    # but ambiguous saved references must remain ambiguous. Never eliminate
+    # rivals based on guide membership or force a full team.
+    if result.count(None)>10:
+        pending=[i for i,(first,_) in enumerate(top)
+                 if result[i] is None and detailed[i] and first[1][i]>21]
+        if pending and emit:emit(f'正在用角色图标核对 {len(pending)} 格')
+        for i in pending:
+            result[i]=recognize_sprite(frames,i,check)
     uncertain=[i for _,_,i in sorted(uncertain) if result[i] is None]
     if not valid_board(result):
         count=25-result.count(None)
@@ -529,6 +593,14 @@ def identify356(auto):
         auto.stop.wait(.066)
     auto.read()
     frames=np.asarray(frames)
+    # Before dragging, validate a fresh burst against the previous verified
+    # layout. Store an immutable copy because run356 mutates its working board.
+    saved=getattr(auto,'verified_layout',None)
+    if isinstance(saved,tuple) and saved[0]==auto.stage and board_matches(saved[2],frames,saved[1]):
+        return list(saved[1])
+    def remember(board):
+        auto.verified_layout=(auto.stage,tuple(board),frames)
+        return board
     def records():
         paths=set(LAYOUTS.glob('board-*.npz')) | set(BUNDLED_LAYOUTS.glob('board-*.npz'))
         for path in sorted(paths,key=lambda p:p.name,reverse=True):
@@ -539,13 +611,13 @@ def identify356(auto):
     # Retain only small slot crops while checking known whole layouts.
     samples={}
     for board,refs in records():
-        if board_matches(refs,frames,board):return board
+        if board_matches(refs,frames,board):return remember(board)
         add_slot_samples(samples,board,refs)
     auto.emit('正在逐格核对当前阵容')
     library={k:np.concatenate(group) for k,group in samples.items()}
-    board=recognize_slots(frames,library,auto.check)
+    board=recognize_slots(frames,library,auto.check,auto.emit)
     auto.read()
-    return board
+    return remember(board)
 
 def plan356(board,goal):
     current=list(board)

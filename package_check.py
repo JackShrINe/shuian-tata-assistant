@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 
-VERSION = '1.0.7'
+VERSION = '1.0.8'
 TREASURE_SOURCES = (
     'wechat_treasure.py', 'treasure_tab.py', 'treasure/__init__.py',
     'treasure/inventory.py', 'treasure/pipeline.py', 'treasure/solver.py',
@@ -81,11 +81,13 @@ def check(app):
             assert (engine.ROOT/asset).exists(),asset
         portraits=w.Portraits(w.ROOT)
         portraits.load(w.family_by_sprite(),cached_only=True)
+        assert w._sprite_faces('phosflare',False) and w._sprite_faces('morphanessa',True)
         ocr=w.OfflineOcr()
         try:
             from PIL import Image
             import local_ocr
             label=wechat_hunt.template('wx200')
+            local_ocr.read_text(w.cv2.resize(label,(64,48)))
             assert '200' in local_ocr.read_text(label)
             test=w.np.full((90,250,3),255,w.np.uint8)
             w.cv2.putText(test,'37-25',(20,57),w.cv2.FONT_HERSHEY_SIMPLEX,1.4,(0,0,0),2)

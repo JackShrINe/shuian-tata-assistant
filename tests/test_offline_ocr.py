@@ -1,4 +1,6 @@
 import unittest
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import Mock,patch
 
@@ -13,6 +15,20 @@ from local_ocr import OfflineOcr
 
 
 class OfflineOcrTests(unittest.TestCase):
+    def test_first_narrow_crop_then_wide_label(self):
+        # A native failure should fail this test, not terminate the test runner.
+        code = """
+import cv2
+from local_ocr import read_text
+from wechat_hunt import template
+badge=template('wx200')
+for width in (80,72,64,128,256,960):
+    read_text(cv2.resize(badge,(width,48)))
+assert '200' in read_text(badge)
+"""
+        subprocess.run([sys.executable,'-c',code],cwd=Path(__file__).resolve().parents[1],
+                       check=True,timeout=30)
+
     def test_all_multipliers_no_external_process(self):
         with patch('subprocess.Popen',side_effect=AssertionError('external OCR')):
             ocr=OfflineOcr()

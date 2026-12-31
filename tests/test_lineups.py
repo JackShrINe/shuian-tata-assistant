@@ -368,3 +368,37 @@ class Lineups(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'第 3 行第 1 列'):
             lineups.recognize_slots(new,library,lambda:None)
         self.assertFalse(lineups.sprite_match(old[:,:26,:26],new[:,:26,:26]))
+
+    def test_portrait_fallback_for_new_forms(self):
+        frames=np.full((22,182,186,3),128,np.uint8)
+        for i,sprite,family in [(17,'phosflare','glowfly'),(22,'morphanessa','dewgrub')]:
+            face=lineups._sprite_faces(sprite,True)[4]
+            lineups.slot_images(frames,i)[:]=face
+            self.assertEqual(lineups.recognize_sprite(frames,i,lambda:None),family)
+        self.assertIsNone(lineups.recognize_sprite(frames,0,lambda:None))
+
+    def test_portrait_rejects_disagreement_and_weak_votes(self):
+        frames=np.full((22,182,186,3),128,np.uint8)
+        strong=np.full(8,.65)
+        weak=np.full(8,.2)
+        first=[(.65,'a',strong),(.2,'b',weak)]
+        for other in [[(.65,'b',strong),(.2,'a',weak)],
+                      [(.65,'a',strong),(.60,'b',strong)],
+                      [(.65,'a',strong),(.2,'b',np.array([.64]*4+[.1]*4))]]:
+            with patch.object(lineups,'_rank_sprites',side_effect=[first,other]):
+                self.assertIsNone(lineups.recognize_sprite(frames,17,lambda:None))
+        with self.assertRaisesRegex(RuntimeError,'中止'):
+            lineups.recognize_sprite(frames,17,Mock(side_effect=RuntimeError('中止')))
+
+    def test_cached_layout_needs_fresh_confirmation(self):
+        board=list(lineups.guides((37,10))[0].key)
+        auto=Mock(stage=(37,10),verified_layout=((37,10),tuple(board),np.zeros((22,182,186,3),np.uint8)))
+        with patch.object(lineups,'native',return_value=np.zeros((622,356,3),np.uint8)), \
+             patch.object(lineups,'board_matches',return_value=True) as compare:
+            answer=lineups.identify356(auto)
+            self.assertEqual(answer,board)
+            answer.reverse()
+            self.assertEqual(auto.verified_layout[1],tuple(board))
+            self.assertEqual(compare.call_count,1)
+            self.assertEqual(len(compare.call_args.args[1]),22)
+            auto.read.assert_called_once()
